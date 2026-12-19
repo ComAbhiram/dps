@@ -41,7 +41,7 @@ Settings are in `deploy.settings.json`. The script checks the exact resolved tar
 
 Backups are stored outside the DPS document folder in `/home/franciscaninter/wp.intersmarthosting.in/sites/.deploy-backups`, with directory mode 700. Each run prints the exact backup filename. Extraction updates matching files and retains unrelated destination files; it is not an atomic release switch and does not remove obsolete files. Do not delete or restore files without checking the exact target and obtaining authorization where required.
 
-The script compares local and remote SHA-256 for the homepage, main CSS and main JS. Separately check the HTTP response and asset loading after deploying. The website remains a beta with existing noindex and demo-form behavior; deployment does not implement a production enquiry backend.
+The script compares committed Git bytes against remote SHA-256 for the homepage, main CSS and main JS, avoiding Windows checkout line-ending differences. Separately check the HTTP response and asset loading after deploying. The website remains a beta with existing noindex and demo-form behavior; deployment does not implement a production enquiry backend.
 
 ## Coordination
 

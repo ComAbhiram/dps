@@ -23,7 +23,7 @@ try {
     $runId = [Guid]::NewGuid().ToString('N')
     $archive = Join-Path ([IO.Path]::GetTempPath()) "dps-$runId.tar"
     $remoteArchive = "/tmp/dps-$runId.tar"
-    & git archive --format=tar "--output=$archive" HEAD -- @($settings.publishPaths)
+    & git archive --format=tar "--output=$archive" $commit -- @($settings.publishPaths)
     if ($LASTEXITCODE -ne 0) { throw 'Unable to create committed website archive.' }
     & scp -i $identity -P $settings.sshPort -o BatchMode=yes -o StrictHostKeyChecking=yes $archive "${connection}:$remoteArchive"
     if ($LASTEXITCODE -ne 0) { throw "Upload failed. Local archive retained: $archive" }
@@ -32,7 +32,21 @@ try {
     & ssh @sshArgs $connection $publish
     if ($LASTEXITCODE -ne 0) { throw "Remote publish failed. Inspect the target and backup before retrying. Local archive: $archive" }
     foreach ($relative in @('index.html', 'css/main.css', 'js/main.js')) {
-        $expected = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $projectRoot $relative)).Hash.ToLowerInvariant()
+        # Hash the committed bytes, not a checkout that may use CRLF on Windows.
+        $gitProcess = New-Object System.Diagnostics.Process
+        $gitProcess.StartInfo.FileName = 'git'
+        $gitProcess.StartInfo.Arguments = "show ${commit}:$relative"
+        $gitProcess.StartInfo.WorkingDirectory = $projectRoot
+        $gitProcess.StartInfo.UseShellExecute = $false
+        $gitProcess.StartInfo.RedirectStandardOutput = $true
+        $gitProcess.StartInfo.CreateNoWindow = $true
+        [void]$gitProcess.Start()
+        $sha = [System.Security.Cryptography.SHA256]::Create()
+        try { $expected = ([BitConverter]::ToString($sha.ComputeHash($gitProcess.StandardOutput.BaseStream))).Replace('-', '').ToLowerInvariant() }
+        finally { $sha.Dispose() }
+        $gitProcess.WaitForExit()
+        if ($gitProcess.ExitCode -ne 0) { throw "Unable to hash committed file: $relative" }
+        $gitProcess.Dispose()
         $actual = & ssh @sshArgs $connection "sha256sum '$target/$relative'"
         if ($LASTEXITCODE -ne 0 -or ($actual -split '\s+')[0] -ne $expected) { throw "Verification failed: $relative" }
     }
