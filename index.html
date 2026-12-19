@@ -20,6 +20,7 @@
   <link rel="preload" href="assets/fonts/hanken-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" as="image" href="assets/images/photos/hero-curious-desktop.webp" media="(min-width: 1024px)" fetchpriority="high">
   <link rel="preload" as="image" href="assets/images/photos/hero-curious-mobile.webp" media="(max-width: 1023.98px)" fetchpriority="high">
+  <link rel="stylesheet" href="assets/css/smoothscroll.min.css">
   <link rel="stylesheet" href="css/main.css">
   <script>
     /* Flags JS for progressive enhancement; enables the preloader only with JS and full motion. */
@@ -30,7 +31,11 @@
       var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var seen = false;
       try { seen = sessionStorage.getItem('dpsm-preloader') === '1'; } catch (e) {}
-      if (!reduce && !seen) h.classList.add('is-preloading');
+      if (!reduce && !seen) {
+        h.classList.add('is-preloading');
+        /* Never leave the page locked behind the preloader, even if main.js fails to load. */
+        setTimeout(function () { h.classList.remove('is-preloading'); }, 8000);
+      }
     })(document);
   </script>
   <script type="application/ld+json">
@@ -723,10 +728,11 @@
     <a class="btn btn--sun btn--block" href="#enquire">Enquire for Admission</a>
   </div>
 
-  <script>window.SmoothScrollOptions = { respectReducedMotion: true };</script>
-  <script src="assets/js/smoothscroll.js" defer></script>
+  <!-- Smooth scrolling: approved SmoothScroll 2.0.0 (Document 17, Section 8), after GSAP so it drives ScrollTrigger -->
   <script src="assets/js/vendor/gsap.min.js" defer></script>
   <script src="assets/js/vendor/ScrollTrigger.min.js" defer></script>
+  <script>window.SmoothScrollOptions = { respectReducedMotion: true };</script>
+  <script src="assets/js/smoothscroll.min.js" defer></script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

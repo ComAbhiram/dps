@@ -1,423 +1,1281 @@
-/*!
- * SmoothScroll.js: approved master implementation
- * Website Engineering System, Doc 17 section 8.
+/*! SmoothScroll 2.0.0 | Website Engineering System approved smooth scrolling (Document 17, Section 8)
+ *  Bundles Lenis 1.3.27 (c) 2024 darkroom.engineering, MIT licence (assets/smooth-scroll/LICENSE.txt), unchanged.
+ *  Behaviour reference: dsuonline.com (Lenis 1.3.27, lerp 0.2), verified 2026-12-19. Do not edit: rebuild with build.mjs. */
+(function() {
+
+
+//#region package.json
+	var version = "1.3.27";
+
+//#endregion
+//#region packages/core/src/maths.ts
+/**
+	* Clamp a value between a minimum and maximum value
+	*
+	* @param min Minimum value
+	* @param input Value to clamp
+	* @param max Maximum value
+	* @returns Clamped value
+	*/
+	function clamp(min, input, max) {
+		return Math.max(min, Math.min(input, max));
+	}
+	/**
+	*  Linearly interpolate between two values using an amount (0 <= t <= 1)
+	*
+	* @param x First value
+	* @param y Second value
+	* @param t Amount to interpolate (0 <= t <= 1)
+	* @returns Interpolated value
+	*/
+	function lerp(x, y, t) {
+		return (1 - t) * x + t * y;
+	}
+	/**
+	* Damp a value over time using a damping factor
+	* {@link http://www.rorydriscoll.com/2016/03/07/frame-rate-independent-damping-using-lerp/}
+	*
+	* @param x Initial value
+	* @param y Target value
+	* @param lambda Damping factor
+	* @param dt Time elapsed since the last update
+	* @returns Damped value
+	*/
+	function damp(x, y, lambda, deltaTime) {
+		return lerp(x, y, 1 - Math.exp(-lambda * deltaTime));
+	}
+	/**
+	* Calculate the modulo of the dividend and divisor while keeping the result within the same sign as the divisor
+	* {@link https://anguscroll.com/just/just-modulo}
+	*
+	* @param n Dividend
+	* @param d Divisor
+	* @returns Modulo
+	*/
+	function modulo(n, d) {
+		return (n % d + d) % d;
+	}
+
+//#endregion
+//#region packages/core/src/animate.ts
+/**
+	* Animate class to handle value animations with lerping or easing
+	*
+	* @example
+	* const animate = new Animate()
+	* animate.fromTo(0, 100, { duration: 1, easing: (t) => t })
+	* animate.advance(0.5) // 50
+	*/
+	var Animate = class {
+		isRunning = false;
+		value = 0;
+		from = 0;
+		to = 0;
+		currentTime = 0;
+		lerp;
+		duration;
+		easing;
+		onUpdate;
+		/**
+		* Advance the animation by the given delta time
+		*
+		* @param deltaTime - The time in seconds to advance the animation
+		*/
+		advance(deltaTime) {
+			if (!this.isRunning) return;
+			let completed = false;
+			if (this.duration && this.easing) {
+				this.currentTime += deltaTime;
+				const linearProgress = clamp(0, this.currentTime / this.duration, 1);
+				completed = linearProgress >= 1;
+				const easedProgress = completed ? 1 : this.easing(linearProgress);
+				this.value = this.from + (this.to - this.from) * easedProgress;
+			} else if (this.lerp) {
+				this.value = damp(this.value, this.to, this.lerp * 60, deltaTime);
+				if (Math.round(this.value) === Math.round(this.to)) {
+					this.value = this.to;
+					completed = true;
+				}
+			} else {
+				this.value = this.to;
+				completed = true;
+			}
+			if (completed) this.stop();
+			this.onUpdate?.(this.value, completed);
+		}
+		/** Stop the animation */
+		stop() {
+			this.isRunning = false;
+		}
+		/**
+		* Set up the animation from a starting value to an ending value
+		* with optional parameters for lerping, duration, easing, and onUpdate callback
+		*
+		* @param from - The starting value
+		* @param to - The ending value
+		* @param options - Options for the animation
+		*/
+		fromTo(from, to, { lerp, duration, easing, onStart, onUpdate }) {
+			this.from = this.value = from;
+			this.to = to;
+			this.lerp = lerp;
+			this.duration = duration;
+			this.easing = easing;
+			this.currentTime = 0;
+			this.isRunning = true;
+			onStart?.();
+			this.onUpdate = onUpdate;
+		}
+	};
+
+//#endregion
+//#region packages/core/src/debounce.ts
+	function debounce(callback, delay) {
+		let timer;
+		return function(...args) {
+			clearTimeout(timer);
+			timer = setTimeout(() => {
+				timer = void 0;
+				callback.apply(this, args);
+			}, delay);
+		};
+	}
+
+//#endregion
+//#region packages/core/src/dimensions.ts
+/**
+	* Dimensions class to handle the size of the content and wrapper
+	*
+	* @example
+	* const dimensions = new Dimensions(wrapper, content)
+	* dimensions.on('resize', (e) => {
+	*   console.log(e.width, e.height)
+	* })
+	*/
+	var Dimensions = class {
+		width = 0;
+		height = 0;
+		scrollHeight = 0;
+		scrollWidth = 0;
+		debouncedResize;
+		wrapperResizeObserver;
+		contentResizeObserver;
+		constructor(wrapper, content, { autoResize = true, debounce: debounceValue = 250 } = {}) {
+			this.wrapper = wrapper;
+			this.content = content;
+			if (autoResize) {
+				this.debouncedResize = debounce(this.resize, debounceValue);
+				if (this.wrapper instanceof Window) window.addEventListener("resize", this.debouncedResize);
+				else {
+					this.wrapperResizeObserver = new ResizeObserver(this.debouncedResize);
+					this.wrapperResizeObserver.observe(this.wrapper);
+				}
+				this.contentResizeObserver = new ResizeObserver(this.debouncedResize);
+				this.contentResizeObserver.observe(this.content);
+			}
+			this.resize();
+		}
+		destroy() {
+			this.wrapperResizeObserver?.disconnect();
+			this.contentResizeObserver?.disconnect();
+			if (this.wrapper === window && this.debouncedResize) window.removeEventListener("resize", this.debouncedResize);
+		}
+		resize = () => {
+			this.onWrapperResize();
+			this.onContentResize();
+		};
+		onWrapperResize = () => {
+			if (this.wrapper instanceof Window) {
+				this.width = window.innerWidth;
+				this.height = window.innerHeight;
+			} else {
+				this.width = this.wrapper.clientWidth;
+				this.height = this.wrapper.clientHeight;
+			}
+		};
+		onContentResize = () => {
+			if (this.wrapper instanceof Window) {
+				this.scrollHeight = this.content.scrollHeight;
+				this.scrollWidth = this.content.scrollWidth;
+			} else {
+				this.scrollHeight = this.wrapper.scrollHeight;
+				this.scrollWidth = this.wrapper.scrollWidth;
+			}
+		};
+		get limit() {
+			return {
+				x: this.scrollWidth - this.width,
+				y: this.scrollHeight - this.height
+			};
+		}
+	};
+
+//#endregion
+//#region packages/core/src/emitter.ts
+/**
+	* Emitter class to handle events
+	* @example
+	* const emitter = new Emitter()
+	* emitter.on('event', (data) => {
+	*   console.log(data)
+	* })
+	* emitter.emit('event', 'data')
+	*/
+	var Emitter = class {
+		events = {};
+		/**
+		* Emit an event with the given data
+		* @param event Event name
+		* @param args Data to pass to the event handlers
+		*/
+		emit(event, ...args) {
+			const callbacks = this.events[event] || [];
+			for (let i = 0, length = callbacks.length; i < length; i++) callbacks[i]?.(...args);
+		}
+		/**
+		* Add a callback to the event
+		* @param event Event name
+		* @param cb Callback function
+		* @returns Unsubscribe function
+		*/
+		on(event, cb) {
+			if (this.events[event]) this.events[event].push(cb);
+			else this.events[event] = [cb];
+			return () => {
+				this.events[event] = this.events[event]?.filter((i) => cb !== i);
+			};
+		}
+		/**
+		* Remove a callback from the event
+		* @param event Event name
+		* @param callback Callback function
+		*/
+		off(event, callback) {
+			this.events[event] = this.events[event]?.filter((i) => callback !== i);
+		}
+		/**
+		* Remove all event listeners and clean up
+		*/
+		destroy() {
+			this.events = {};
+		}
+	};
+
+//#endregion
+//#region packages/core/src/virtual-scroll.ts
+	const LINE_HEIGHT = 100 / 6;
+	const listenerOptions = { passive: false };
+	function getDeltaMultiplier(deltaMode, size) {
+		if (deltaMode === 1) return LINE_HEIGHT;
+		if (deltaMode === 2) return size;
+		return 1;
+	}
+	var VirtualScroll = class {
+		touchStart = {
+			x: 0,
+			y: 0
+		};
+		lastDelta = {
+			x: 0,
+			y: 0
+		};
+		window = {
+			width: 0,
+			height: 0
+		};
+		emitter = new Emitter();
+		constructor(element, options = {
+			wheelMultiplier: 1,
+			touchMultiplier: 1
+		}) {
+			this.element = element;
+			this.options = options;
+			window.addEventListener("resize", this.onWindowResize);
+			this.onWindowResize();
+			this.element.addEventListener("wheel", this.onWheel, listenerOptions);
+			this.element.addEventListener("touchstart", this.onTouchStart, listenerOptions);
+			this.element.addEventListener("touchmove", this.onTouchMove, listenerOptions);
+			this.element.addEventListener("touchend", this.onTouchEnd, listenerOptions);
+		}
+		/**
+		* Add an event listener for the given event and callback
+		*
+		* @param event Event name
+		* @param callback Callback function
+		*/
+		on(event, callback) {
+			return this.emitter.on(event, callback);
+		}
+		/** Remove all event listeners and clean up */
+		destroy() {
+			this.emitter.destroy();
+			window.removeEventListener("resize", this.onWindowResize);
+			this.element.removeEventListener("wheel", this.onWheel, listenerOptions);
+			this.element.removeEventListener("touchstart", this.onTouchStart, listenerOptions);
+			this.element.removeEventListener("touchmove", this.onTouchMove, listenerOptions);
+			this.element.removeEventListener("touchend", this.onTouchEnd, listenerOptions);
+		}
+		/**
+		* Event handler for 'touchstart' event
+		*
+		* @param event Touch event
+		*/
+		onTouchStart = (event) => {
+			const { clientX, clientY } = event.targetTouches ? event.targetTouches[0] : event;
+			this.touchStart.x = clientX;
+			this.touchStart.y = clientY;
+			this.lastDelta = {
+				x: 0,
+				y: 0
+			};
+			this.emitter.emit("scroll", {
+				deltaX: 0,
+				deltaY: 0,
+				event
+			});
+		};
+		/** Event handler for 'touchmove' event */
+		onTouchMove = (event) => {
+			const { clientX, clientY } = event.targetTouches ? event.targetTouches[0] : event;
+			const deltaX = -(clientX - this.touchStart.x) * this.options.touchMultiplier;
+			const deltaY = -(clientY - this.touchStart.y) * this.options.touchMultiplier;
+			this.touchStart.x = clientX;
+			this.touchStart.y = clientY;
+			this.lastDelta = {
+				x: deltaX,
+				y: deltaY
+			};
+			this.emitter.emit("scroll", {
+				deltaX,
+				deltaY,
+				event
+			});
+		};
+		onTouchEnd = (event) => {
+			this.emitter.emit("scroll", {
+				deltaX: this.lastDelta.x,
+				deltaY: this.lastDelta.y,
+				event
+			});
+		};
+		/** Event handler for 'wheel' event */
+		onWheel = (event) => {
+			let { deltaX, deltaY, deltaMode } = event;
+			const multiplierX = getDeltaMultiplier(deltaMode, this.window.width);
+			const multiplierY = getDeltaMultiplier(deltaMode, this.window.height);
+			deltaX *= multiplierX;
+			deltaY *= multiplierY;
+			deltaX *= this.options.wheelMultiplier;
+			deltaY *= this.options.wheelMultiplier;
+			this.emitter.emit("scroll", {
+				deltaX,
+				deltaY,
+				event
+			});
+		};
+		onWindowResize = () => {
+			this.window = {
+				width: window.innerWidth,
+				height: window.innerHeight
+			};
+		};
+	};
+
+//#endregion
+//#region packages/core/src/lenis.ts
+	const defaultEasing = (t) => Math.min(1, 1.001 - 2 ** (-10 * t));
+	var Lenis = class {
+		_isScrolling = false;
+		_isStopped = false;
+		_isLocked = false;
+		_preventNextNativeScrollEvent = false;
+		_resetVelocityTimeout = null;
+		_rafId = null;
+		_isDraggingSelection = false;
+		reducedMotionMediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+		/**
+		* Whether or not the user is touching the screen
+		*/
+		isTouching;
+		/**
+		* Whether or not the device is running iOS
+		*/
+		isIos;
+		/**
+		* The time in ms since the lenis instance was created
+		*/
+		time = 0;
+		/**
+		* User data that will be forwarded through the scroll event
+		*
+		* @example
+		* lenis.scrollTo(100, {
+		*   userData: {
+		*     foo: 'bar'
+		*   }
+		* })
+		*/
+		userData = {};
+		/**
+		* The last velocity of the scroll
+		*/
+		lastVelocity = 0;
+		/**
+		* The current velocity of the scroll
+		*/
+		velocity = 0;
+		/**
+		* The direction of the scroll
+		*/
+		direction = 0;
+		/**
+		* The options passed to the lenis instance
+		*/
+		options;
+		/**
+		* The target scroll value
+		*/
+		targetScroll;
+		/**
+		* The animated scroll value
+		*/
+		animatedScroll;
+		animate = new Animate();
+		emitter = new Emitter();
+		dimensions;
+		virtualScroll;
+		constructor({ wrapper = window, content = document.documentElement, eventsTarget = wrapper, smoothWheel = true, syncTouch = false, syncTouchLerp = .075, touchInertiaExponent = 1.7, duration, easing, lerp = .1, infinite = false, orientation = "vertical", gestureOrientation = orientation === "horizontal" ? "both" : "vertical", touchMultiplier = 1, wheelMultiplier = 1, autoResize = true, prevent, virtualScroll, overscroll = true, autoRaf = false, anchors = false, autoToggle = false, allowNestedScroll = false, __experimental__naiveDimensions = false, naiveDimensions = __experimental__naiveDimensions, stopInertiaOnNavigate = false, respectReducedMotion = true } = {}) {
+			window.lenisVersion = version;
+			if (!window.lenis) window.lenis = {};
+			window.lenis.version = version;
+			if (orientation === "horizontal") window.lenis.horizontal = true;
+			if (syncTouch === true) window.lenis.touch = true;
+			this.isIos = /(iPad|iPhone|iPod)/g.test(navigator.userAgent);
+			if (!wrapper || wrapper === document.documentElement) wrapper = window;
+			if (typeof duration === "number" && typeof easing !== "function") easing = defaultEasing;
+			else if (typeof easing === "function" && typeof duration !== "number") duration = 1;
+			this.options = {
+				wrapper,
+				content,
+				eventsTarget,
+				smoothWheel,
+				syncTouch,
+				syncTouchLerp,
+				touchInertiaExponent,
+				duration,
+				easing,
+				lerp,
+				infinite,
+				gestureOrientation,
+				orientation,
+				touchMultiplier,
+				wheelMultiplier,
+				autoResize,
+				prevent,
+				virtualScroll,
+				overscroll,
+				autoRaf,
+				anchors,
+				autoToggle,
+				allowNestedScroll,
+				naiveDimensions,
+				stopInertiaOnNavigate,
+				respectReducedMotion
+			};
+			this.dimensions = new Dimensions(wrapper, content, { autoResize });
+			this.updateClassName();
+			this.targetScroll = this.animatedScroll = this.actualScroll;
+			this.options.wrapper.addEventListener("scroll", this.onNativeScroll);
+			this.options.wrapper.addEventListener("scrollend", this.onScrollEnd, { capture: true });
+			if (this.options.anchors || this.options.stopInertiaOnNavigate) this.options.wrapper.addEventListener("click", this.onClick);
+			this.options.wrapper.addEventListener("pointerdown", this.onPointerDown);
+			this.virtualScroll = new VirtualScroll(eventsTarget, {
+				touchMultiplier,
+				wheelMultiplier
+			});
+			this.virtualScroll.on("scroll", this.onVirtualScroll);
+			if (this.options.autoToggle) {
+				this.checkOverflow();
+				this.rootElement.addEventListener("transitionend", this.onTransitionEnd);
+			}
+			if (this.options.autoRaf) this._rafId = requestAnimationFrame(this.raf);
+		}
+		/**
+		* Destroy the lenis instance, remove all event listeners and clean up the class name
+		*/
+		destroy() {
+			this.emitter.destroy();
+			if (this._resetVelocityTimeout !== null) {
+				clearTimeout(this._resetVelocityTimeout);
+				this._resetVelocityTimeout = null;
+			}
+			this.options.wrapper.removeEventListener("scroll", this.onNativeScroll);
+			this.options.wrapper.removeEventListener("scrollend", this.onScrollEnd, { capture: true });
+			this.options.wrapper.removeEventListener("pointerdown", this.onPointerDown);
+			if (this.options.anchors || this.options.stopInertiaOnNavigate) this.options.wrapper.removeEventListener("click", this.onClick);
+			this.virtualScroll.destroy();
+			this.dimensions.destroy();
+			this.cleanUpClassName();
+			if (this._rafId) cancelAnimationFrame(this._rafId);
+		}
+		on(event, callback) {
+			return this.emitter.on(event, callback);
+		}
+		off(event, callback) {
+			return this.emitter.off(event, callback);
+		}
+		onScrollEnd = (e) => {
+			if (!(e instanceof CustomEvent)) {
+				if (this.isScrolling === "smooth" || this.isScrolling === false) e.stopPropagation();
+			}
+		};
+		dispatchScrollendEvent = () => {
+			this.options.wrapper.dispatchEvent(new CustomEvent("scrollend", {
+				bubbles: this.options.wrapper === window,
+				detail: { lenisScrollEnd: true }
+			}));
+		};
+		get overflow() {
+			const property = this.isHorizontal ? "overflow-x" : "overflow-y";
+			return getComputedStyle(this.rootElement)[property];
+		}
+		checkOverflow() {
+			if (["hidden", "clip"].includes(this.overflow)) this.internalStop();
+			else this.internalStart();
+		}
+		onTransitionEnd = (event) => {
+			if (event.propertyName?.includes("overflow") && event.target === this.rootElement) this.checkOverflow();
+		};
+		setScroll(scroll) {
+			if (this.isHorizontal) this.options.wrapper.scrollTo({
+				left: scroll,
+				behavior: "instant"
+			});
+			else this.options.wrapper.scrollTo({
+				top: scroll,
+				behavior: "instant"
+			});
+		}
+		onClick = (event) => {
+			const linkElementsUrls = event.composedPath().filter((node) => node instanceof HTMLAnchorElement && node.href).map((element) => new URL(element.href));
+			const currentUrl = new URL(window.location.href);
+			if (this.options.anchors) {
+				const anchorElementUrl = linkElementsUrls.find((targetUrl) => currentUrl.host === targetUrl.host && currentUrl.pathname === targetUrl.pathname && targetUrl.hash);
+				if (anchorElementUrl) {
+					const options = typeof this.options.anchors === "object" && this.options.anchors ? this.options.anchors : void 0;
+					const target = decodeURIComponent(anchorElementUrl.hash);
+					this.scrollTo(target, options);
+					return;
+				}
+			}
+			if (this.options.stopInertiaOnNavigate) {
+				if (linkElementsUrls.some((targetUrl) => currentUrl.host === targetUrl.host && currentUrl.pathname !== targetUrl.pathname)) {
+					this.reset();
+					return;
+				}
+			}
+		};
+		onPointerDown = (event) => {
+			if (event.button === 1) this.reset();
+		};
+		isTouchOnSelectionHandle(event) {
+			const selection = window.getSelection();
+			if (!selection || selection.isCollapsed || selection.rangeCount === 0) return false;
+			const touch = event.targetTouches[0] ?? event.changedTouches[0];
+			if (!touch) return false;
+			const rects = selection.getRangeAt(0).getClientRects();
+			if (rects.length === 0) return false;
+			const first = rects[0];
+			const last = rects[rects.length - 1];
+			const HANDLE_RADIUS = 40;
+			const nearStart = Math.hypot(touch.clientX - first.left, touch.clientY - first.top) <= HANDLE_RADIUS;
+			const nearEnd = Math.hypot(touch.clientX - last.right, touch.clientY - last.bottom) <= HANDLE_RADIUS;
+			return nearStart || nearEnd;
+		}
+		onVirtualScroll = (data) => {
+			if (typeof this.options.virtualScroll === "function" && this.options.virtualScroll(data) === false) return;
+			const { deltaX, deltaY, event } = data;
+			this.emitter.emit("virtual-scroll", {
+				deltaX,
+				deltaY,
+				event
+			});
+			if (event.ctrlKey) return;
+			if (event.lenisStopPropagation) return;
+			const isTouch = event.type.includes("touch");
+			const isWheel = event.type.includes("wheel");
+			if (isTouch && this.isIos) {
+				if (event.type === "touchstart") this._isDraggingSelection = this.isTouchOnSelectionHandle(event);
+				if (this._isDraggingSelection) {
+					if (event.type === "touchend") this._isDraggingSelection = false;
+					return;
+				}
+			}
+			this.isTouching = event.type === "touchstart" || event.type === "touchmove";
+			const isClickOrTap = deltaX === 0 && deltaY === 0;
+			if (this.options.syncTouch && isTouch && event.type === "touchstart" && isClickOrTap && !this.isStopped && !this.isLocked) {
+				this.reset();
+				return;
+			}
+			const isUnknownGesture = this.options.gestureOrientation === "vertical" && deltaY === 0 || this.options.gestureOrientation === "horizontal" && deltaX === 0;
+			if (isClickOrTap || isUnknownGesture) return;
+			let composedPath = event.composedPath();
+			composedPath = composedPath.slice(0, composedPath.indexOf(this.rootElement));
+			const prevent = this.options.prevent;
+			const gestureOrientation = Math.abs(deltaX) >= Math.abs(deltaY) ? "horizontal" : "vertical";
+			if (composedPath.find((node) => node instanceof HTMLElement && (typeof prevent === "function" && prevent?.(node) || node.hasAttribute?.("data-lenis-prevent") || gestureOrientation === "vertical" && node.hasAttribute?.("data-lenis-prevent-vertical") || gestureOrientation === "horizontal" && node.hasAttribute?.("data-lenis-prevent-horizontal") || isTouch && node.hasAttribute?.("data-lenis-prevent-touch") || isWheel && node.hasAttribute?.("data-lenis-prevent-wheel") || this.options.allowNestedScroll && this.hasNestedScroll(node, {
+				deltaX,
+				deltaY
+			})))) return;
+			if (this.isStopped || this.isLocked) {
+				if (event.cancelable) event.preventDefault();
+				return;
+			}
+			if (!(this.options.syncTouch && isTouch || this.options.smoothWheel && isWheel)) {
+				this.isScrolling = "native";
+				this.animate.stop();
+				event.lenisStopPropagation = true;
+				return;
+			}
+			let delta = deltaY;
+			if (this.options.gestureOrientation === "both") delta = Math.abs(deltaY) > Math.abs(deltaX) ? deltaY : deltaX;
+			else if (this.options.gestureOrientation === "horizontal") delta = deltaX;
+			if (!this.options.overscroll || this.options.infinite || this.options.wrapper !== window && this.limit > 0 && (this.animatedScroll > 0 && this.animatedScroll < this.limit || this.animatedScroll === 0 && deltaY > 0 || this.animatedScroll === this.limit && deltaY < 0)) event.lenisStopPropagation = true;
+			if (event.cancelable) event.preventDefault();
+			const isSyncTouch = isTouch && this.options.syncTouch;
+			const hasTouchInertia = isTouch && event.type === "touchend";
+			if (hasTouchInertia) delta = Math.sign(delta) * Math.abs(this.velocity) ** this.options.touchInertiaExponent;
+			this.scrollTo(this.targetScroll + delta, {
+				programmatic: false,
+				...isSyncTouch ? { lerp: hasTouchInertia ? this.options.syncTouchLerp : 1 } : {
+					lerp: this.options.lerp,
+					duration: this.options.duration,
+					easing: this.options.easing
+				}
+			});
+		};
+		/**
+		* Force lenis to recalculate the dimensions
+		*/
+		resize() {
+			this.dimensions.resize();
+			this.animatedScroll = this.targetScroll = this.actualScroll;
+			this.emit();
+		}
+		emit() {
+			this.emitter.emit("scroll", this);
+		}
+		onNativeScroll = () => {
+			if (this._resetVelocityTimeout !== null) {
+				clearTimeout(this._resetVelocityTimeout);
+				this._resetVelocityTimeout = null;
+			}
+			if (this._preventNextNativeScrollEvent) {
+				this._preventNextNativeScrollEvent = false;
+				return;
+			}
+			if (this.isScrolling === false || this.isScrolling === "native") {
+				const lastScroll = this.animatedScroll;
+				this.animatedScroll = this.targetScroll = this.actualScroll;
+				this.lastVelocity = this.velocity;
+				this.velocity = this.animatedScroll - lastScroll;
+				this.direction = Math.sign(this.animatedScroll - lastScroll);
+				if (!this.isStopped) this.isScrolling = "native";
+				this.emit();
+				if (this.velocity !== 0) this._resetVelocityTimeout = setTimeout(() => {
+					this.lastVelocity = this.velocity;
+					this.velocity = 0;
+					this.isScrolling = false;
+					this.emit();
+				}, 400);
+			}
+		};
+		reset() {
+			this.isLocked = false;
+			this.isScrolling = false;
+			this.animatedScroll = this.targetScroll = this.actualScroll;
+			this.lastVelocity = this.velocity = 0;
+			this.animate.stop();
+		}
+		/**
+		* Start lenis scroll after it has been stopped
+		*/
+		start() {
+			if (!this.isStopped) return;
+			if (this.options.autoToggle) {
+				this.rootElement.style.removeProperty("overflow");
+				return;
+			}
+			this.internalStart();
+		}
+		internalStart() {
+			if (!this.isStopped) return;
+			this.reset();
+			this.isStopped = false;
+			this.emit();
+		}
+		/**
+		* Stop lenis scroll
+		*/
+		stop() {
+			if (this.isStopped) return;
+			if (this.options.autoToggle) {
+				this.rootElement.style.setProperty("overflow", "clip");
+				return;
+			}
+			this.internalStop();
+		}
+		internalStop() {
+			if (this.isStopped) return;
+			this.reset();
+			this.isStopped = true;
+			this.emit();
+		}
+		/**
+		* RequestAnimationFrame for lenis
+		*
+		* @param time The time in ms from an external clock like `requestAnimationFrame` or Tempus
+		*/
+		raf = (time) => {
+			const deltaTime = time - (this.time || time);
+			this.time = time;
+			this.animate.advance(deltaTime * .001);
+			if (this.options.autoRaf) this._rafId = requestAnimationFrame(this.raf);
+		};
+		/**
+		* Scroll to a target value
+		*
+		* @param target The target value to scroll to
+		* @param options The options for the scroll
+		*
+		* @example
+		* lenis.scrollTo(100, {
+		*   offset: 100,
+		*   duration: 1,
+		*   easing: (t) => 1 - Math.cos((t * Math.PI) / 2),
+		*   lerp: 0.1,
+		*   onStart: () => {
+		*     console.log('onStart')
+		*   },
+		*   onComplete: () => {
+		*     console.log('onComplete')
+		*   },
+		* })
+		*/
+		scrollTo(_target, { offset = 0, immediate = false, lock = false, programmatic = true, lerp = programmatic ? this.options.lerp : void 0, duration = programmatic ? this.options.duration : void 0, easing = programmatic ? this.options.easing : void 0, onStart, onComplete, force = false, userData } = {}) {
+			if (this.prefersReducedMotion) if (programmatic) immediate = true;
+			else {
+				lerp = 1;
+				duration = void 0;
+				easing = void 0;
+			}
+			if ((this.isStopped || this.isLocked) && !force) return;
+			let target = _target;
+			let adjustedOffset = offset;
+			if (typeof target === "string" && [
+				"top",
+				"left",
+				"start",
+				"#"
+			].includes(target)) target = 0;
+			else if (typeof target === "string" && [
+				"bottom",
+				"right",
+				"end"
+			].includes(target)) target = this.limit;
+			else {
+				let node = null;
+				if (typeof target === "string") {
+					node = target.startsWith("#") ? document.getElementById(target.slice(1)) : document.querySelector(target);
+					if (!node) if (target === "#top") target = 0;
+					else console.warn("Lenis: Target not found", target);
+				} else if (target instanceof Element) node = target;
+				if (node) {
+					if (this.options.wrapper !== window) {
+						const wrapperRect = this.rootElement.getBoundingClientRect();
+						adjustedOffset -= this.isHorizontal ? wrapperRect.left : wrapperRect.top;
+					}
+					const rect = node.getBoundingClientRect();
+					const targetStyle = getComputedStyle(node);
+					const scrollMargin = this.isHorizontal ? Number.parseFloat(targetStyle.scrollMarginLeft) : Number.parseFloat(targetStyle.scrollMarginTop);
+					const containerStyle = getComputedStyle(this.rootElement);
+					const scrollPadding = this.isHorizontal ? Number.parseFloat(containerStyle.scrollPaddingLeft) : Number.parseFloat(containerStyle.scrollPaddingTop);
+					target = (this.isHorizontal ? rect.left : rect.top) + this.animatedScroll - (Number.isNaN(scrollMargin) ? 0 : scrollMargin) - (Number.isNaN(scrollPadding) ? 0 : scrollPadding);
+				}
+			}
+			if (typeof target !== "number") return;
+			target += adjustedOffset;
+			if (this.options.infinite) {
+				if (programmatic) {
+					this.targetScroll = this.animatedScroll = this.scroll;
+					const distance = target - this.animatedScroll;
+					if (distance > this.limit / 2) target -= this.limit;
+					else if (distance < -this.limit / 2) target += this.limit;
+				}
+			} else target = clamp(0, target, this.limit);
+			if (target === this.targetScroll) {
+				onStart?.(this);
+				onComplete?.(this);
+				return;
+			}
+			this.userData = userData ?? {};
+			if (immediate) {
+				this.animatedScroll = this.targetScroll = target;
+				this.setScroll(this.scroll);
+				this.reset();
+				this.preventNextNativeScrollEvent();
+				this.emit();
+				onComplete?.(this);
+				this.userData = {};
+				requestAnimationFrame(() => {
+					this.dispatchScrollendEvent();
+				});
+				return;
+			}
+			if (!programmatic) this.targetScroll = target;
+			if (typeof duration === "number" && typeof easing !== "function") easing = defaultEasing;
+			else if (typeof easing === "function" && typeof duration !== "number") duration = 1;
+			this.animate.fromTo(this.animatedScroll, target, {
+				duration,
+				easing,
+				lerp,
+				onStart: () => {
+					if (lock) this.isLocked = true;
+					this.isScrolling = "smooth";
+					onStart?.(this);
+				},
+				onUpdate: (value, completed) => {
+					this.isScrolling = "smooth";
+					this.lastVelocity = this.velocity;
+					this.velocity = value - this.animatedScroll;
+					this.direction = Math.sign(this.velocity);
+					this.animatedScroll = value;
+					this.setScroll(this.scroll);
+					if (programmatic) this.targetScroll = value;
+					if (!completed) this.emit();
+					if (completed) {
+						this.reset();
+						this.emit();
+						onComplete?.(this);
+						this.userData = {};
+						requestAnimationFrame(() => {
+							this.dispatchScrollendEvent();
+						});
+						this.preventNextNativeScrollEvent();
+					}
+				}
+			});
+		}
+		preventNextNativeScrollEvent() {
+			this._preventNextNativeScrollEvent = true;
+			requestAnimationFrame(() => {
+				this._preventNextNativeScrollEvent = false;
+			});
+		}
+		hasNestedScroll(node, { deltaX, deltaY }) {
+			const time = Date.now();
+			if (!node._lenis) node._lenis = {};
+			const cache = node._lenis;
+			let hasOverflowX;
+			let hasOverflowY;
+			let isScrollableX;
+			let isScrollableY;
+			let hasOverscrollBehaviorX;
+			let hasOverscrollBehaviorY;
+			let scrollWidth;
+			let scrollHeight;
+			let clientWidth;
+			let clientHeight;
+			if (time - (cache.time ?? 0) > 2e3) {
+				cache.time = Date.now();
+				const computedStyle = window.getComputedStyle(node);
+				cache.computedStyle = computedStyle;
+				hasOverflowX = [
+					"auto",
+					"overlay",
+					"scroll"
+				].includes(computedStyle.overflowX);
+				hasOverflowY = [
+					"auto",
+					"overlay",
+					"scroll"
+				].includes(computedStyle.overflowY);
+				hasOverscrollBehaviorX = ["auto"].includes(computedStyle.overscrollBehaviorX);
+				hasOverscrollBehaviorY = ["auto"].includes(computedStyle.overscrollBehaviorY);
+				cache.hasOverflowX = hasOverflowX;
+				cache.hasOverflowY = hasOverflowY;
+				if (!(hasOverflowX || hasOverflowY)) return false;
+				scrollWidth = node.scrollWidth;
+				scrollHeight = node.scrollHeight;
+				clientWidth = node.clientWidth;
+				clientHeight = node.clientHeight;
+				isScrollableX = scrollWidth > clientWidth;
+				isScrollableY = scrollHeight > clientHeight;
+				cache.isScrollableX = isScrollableX;
+				cache.isScrollableY = isScrollableY;
+				cache.scrollWidth = scrollWidth;
+				cache.scrollHeight = scrollHeight;
+				cache.clientWidth = clientWidth;
+				cache.clientHeight = clientHeight;
+				cache.hasOverscrollBehaviorX = hasOverscrollBehaviorX;
+				cache.hasOverscrollBehaviorY = hasOverscrollBehaviorY;
+			} else {
+				isScrollableX = cache.isScrollableX;
+				isScrollableY = cache.isScrollableY;
+				hasOverflowX = cache.hasOverflowX;
+				hasOverflowY = cache.hasOverflowY;
+				scrollWidth = cache.scrollWidth;
+				scrollHeight = cache.scrollHeight;
+				clientWidth = cache.clientWidth;
+				clientHeight = cache.clientHeight;
+				hasOverscrollBehaviorX = cache.hasOverscrollBehaviorX;
+				hasOverscrollBehaviorY = cache.hasOverscrollBehaviorY;
+			}
+			if (!(hasOverflowX && isScrollableX || hasOverflowY && isScrollableY)) return false;
+			const orientation = Math.abs(deltaX) >= Math.abs(deltaY) ? "horizontal" : "vertical";
+			let scroll;
+			let maxScroll;
+			let delta;
+			let hasOverflow;
+			let isScrollable;
+			let hasOverscrollBehavior;
+			if (orientation === "horizontal") {
+				scroll = Math.round(node.scrollLeft);
+				maxScroll = scrollWidth - clientWidth;
+				delta = deltaX;
+				hasOverflow = hasOverflowX;
+				isScrollable = isScrollableX;
+				hasOverscrollBehavior = hasOverscrollBehaviorX;
+			} else if (orientation === "vertical") {
+				scroll = Math.round(node.scrollTop);
+				maxScroll = scrollHeight - clientHeight;
+				delta = deltaY;
+				hasOverflow = hasOverflowY;
+				isScrollable = isScrollableY;
+				hasOverscrollBehavior = hasOverscrollBehaviorY;
+			} else return false;
+			if (!hasOverscrollBehavior && (scroll >= maxScroll || scroll <= 0)) return true;
+			return (delta > 0 ? scroll < maxScroll : scroll > 0) && hasOverflow && isScrollable;
+		}
+		/**
+		* The root element on which lenis is instanced
+		*/
+		get rootElement() {
+			return this.options.wrapper === window ? document.documentElement : this.options.wrapper;
+		}
+		/**
+		* The limit which is the maximum scroll value
+		*/
+		get limit() {
+			if (this.options.naiveDimensions) {
+				if (this.isHorizontal) return this.rootElement.scrollWidth - this.rootElement.clientWidth;
+				return this.rootElement.scrollHeight - this.rootElement.clientHeight;
+			}
+			return this.dimensions.limit[this.isHorizontal ? "x" : "y"];
+		}
+		/**
+		* Whether or not the scroll is horizontal
+		*/
+		get isHorizontal() {
+			return this.options.orientation === "horizontal";
+		}
+		/**
+		* The actual scroll value
+		*/
+		get actualScroll() {
+			const wrapper = this.options.wrapper;
+			return this.isHorizontal ? wrapper.scrollX ?? wrapper.scrollLeft : wrapper.scrollY ?? wrapper.scrollTop;
+		}
+		/**
+		* The current scroll value
+		*/
+		get scroll() {
+			return this.options.infinite ? modulo(this.animatedScroll, this.limit) : this.animatedScroll;
+		}
+		/**
+		* The progress of the scroll relative to the limit
+		*/
+		get progress() {
+			return this.limit === 0 ? 1 : this.scroll / this.limit;
+		}
+		/**
+		* Current scroll state
+		*/
+		get isScrolling() {
+			return this._isScrolling;
+		}
+		set isScrolling(value) {
+			if (this._isScrolling !== value) {
+				this._isScrolling = value;
+				this.updateClassName();
+			}
+		}
+		/**
+		* Check if lenis is stopped
+		*/
+		get isStopped() {
+			return this._isStopped;
+		}
+		set isStopped(value) {
+			if (this._isStopped !== value) {
+				this._isStopped = value;
+				this.updateClassName();
+			}
+		}
+		/**
+		* Check if lenis is locked
+		*/
+		get isLocked() {
+			return this._isLocked;
+		}
+		set isLocked(value) {
+			if (this._isLocked !== value) {
+				this._isLocked = value;
+				this.updateClassName();
+			}
+		}
+		/**
+		* Check if lenis is smooth scrolling
+		*/
+		get isSmooth() {
+			return this.isScrolling === "smooth";
+		}
+		/**
+		* Whether the user prefers reduced motion and lenis is honoring it (see `respectReducedMotion` option)
+		*/
+		get prefersReducedMotion() {
+			return this.options.respectReducedMotion && this.reducedMotionMediaQuery.matches;
+		}
+		/**
+		* The class name applied to the wrapper element
+		*/
+		get className() {
+			let className = "lenis";
+			if (this.options.autoToggle) className += " lenis-autoToggle";
+			if (this.isStopped) className += " lenis-stopped";
+			if (this.isLocked) className += " lenis-locked";
+			if (this.isScrolling) className += " lenis-scrolling";
+			if (this.isScrolling === "smooth") className += " lenis-smooth";
+			return className;
+		}
+		updateClassName() {
+			this.cleanUpClassName();
+			this.className.split(" ").forEach((className) => {
+				this.rootElement.classList.add(className);
+			});
+		}
+		cleanUpClassName() {
+			for (const className of Array.from(this.rootElement.classList)) if (className === "lenis" || className.startsWith("lenis-")) this.rootElement.classList.remove(className);
+		}
+	};
+
+//#endregion
+//#region packages/core/browser.ts
+	globalThis.Lenis = Lenis;
+	globalThis.Lenis.prototype = Lenis.prototype;
+
+//#endregion
+})();
+
+/* ==========================================================================
+ * SmoothScroll 2.0.0: Website Engineering System approved smooth scrolling
+ * Authoritative specification: Document 17, Section 8.
  *
- * Version: 1.0.0 (approved by the owner 2026-11-06)
- * Original implementation. No dependencies. Not a wrapper around Lenis, Locomotive or any other library.
+ * Engine: Lenis 1.3.27 (MIT, darkroom.engineering), bundled above this block unchanged.
+ * Behaviour reference: dsuonline.com, verified 2026-12-19 (Lenis 1.3.27, new Lenis({ lerp: 0.2, anchors: true })).
  *
- * WHAT IT DOES
- *   Mouse-wheel notches ease over 400 ms along a "pulse" curve. Fast repeated notches accelerate.
- *   Everything else stays native: trackpads, touch, keyboard, scrollbar drag, pinch/ctrl-zoom,
- *   horizontal scrolling, nested scrollable elements, dialogs/drawers, locked pages, reduced motion.
+ * LOADING: once, with defer, before the site's main script (and after GSAP + ScrollTrigger if used):
+ *   <link rel="stylesheet" href="assets/css/smoothscroll.css">
+ *   <script>window.SmoothScrollOptions = { anchorOffset: 0 };</script>   <!-- optional, BEFORE the script -->
+ *   <script src="assets/js/smoothscroll.min.js" defer></script>
  *
- * LOADING (Doc 17 section 8)
- *   <script>window.SmoothScrollOptions = { ... };</script>   // optional, BEFORE the script
- *   <script src="assets/js/smoothscroll.js" defer></script>   // once, before the site's main script
+ * OPTIONS (window.SmoothScrollOptions, read at init; unknown keys are ignored):
+ *   lerp                 0.2    DSU Online value. Share of the remaining distance covered per 60 Hz frame
+ *                               (frame-rate independent). Higher = snappier, lower = floatier.
+ *   wheelMultiplier      1      DSU Online value (Lenis default). Distance per wheel delta.
+ *   anchors              true   Smooth same-page #links, update the URL, move focus to the target.
+ *   anchorOffset         0      Extra px kept above anchor targets, added to html scroll-padding-top
+ *                               and the target's scroll-margin-top (use those for sticky headers).
+ *   nativeOnTouchDevices true   Phones and tablets (no hover, coarse pointer) keep native scrolling.
+ *   respectReducedMotion true   prefers-reduced-motion: reduce = native scrolling, no smoothing at all.
+ *   gsap                 true   Drive Lenis from gsap.ticker and update ScrollTrigger when both are present.
+ *   preventSelector      see DEFAULTS. Wheel events inside a match stay native (add data-smoothscroll="off").
+ *   debug                false  console.info on start/stop.
  *
- * CONFIGURATION: window.SmoothScrollOptions (read once at init; unknown keys are ignored)
- *   animationTime      400    ms one wheel notch takes to complete.
- *   stepSize           100    CSS px scrolled per notch (zoom-independent: it is a CSS px value).
- *   accelerationDelta  50     ms. A notch arriving sooner than this after the previous one accelerates.
- *   accelerationMax    3      Largest acceleration multiplier. 1 turns acceleration off.
- *   pulseAlgorithm     true   true: pulse easing curve. false: linear.
- *   pulseScale         4      Steepness of the pulse curve (higher = sharper start).
- *   anchorSupport      true   Smooth-scroll same-page #links using the same curve.
- *   anchorDuration     null   ms for anchor scrolls (null: animationTime).
- *   respectReducedMotion true Stay inactive while prefers-reduced-motion: reduce is set.
- *   trackpadHoldMs     1500   ms after trackpad-like input during which wheel events stay native.
- *   ignoreSelector     see DEFAULTS. Wheel events starting inside a matching element stay native.
- *                      Add data-smoothscroll="off" to any element to opt it out.
- *   debug              false  console.info diagnostics.
+ * API: window.SmoothScroll
+ *   .version  .active  .lenis  .options
+ *   .init(options?)  .destroy()            start / full teardown (React unmount, route-level cleanup)
+ *   .stop()  .start()                      pause for overlays (also automatic: html/body overflow hidden)
+ *   .scrollTo(target, lenisOptions?)       number | element | "#id"; native jump when inactive
+ *   .resize()                              re-measure after layout changes (automatic via ResizeObserver)
+ *   .syncGSAP(gsap, ScrollTrigger)         connect GSAP loaded after this script
  *
- * PUBLIC API: window.SmoothScroll
- *   .version, .active (boolean), .options (resolved copy)
- *   .init()      start (no-op when already running)
- *   .destroy()   stop, remove every listener, cancel animation
- *   .scrollTo(yCssPx, durationMs?)   smooth scroll the page (ignored while reduced motion is on)
- *
- * HOW IT WORKS
- *   - A queue of tweens. Each notch adds one tween {delta, start, last, duration}. Every animation frame
- *     each tween contributes pulse(t / duration) * delta minus what it already contributed, so
- *     overlapping notches blend and fast spinning accelerates.
- *   - Scrolling is written with scrollTo({behavior: "instant"}), so a site rule such as
- *     html { scroll-behavior: smooth } cannot add a second layer of smoothing.
- *   - If the page position differs from where this script last put it (keyboard, scrollbar drag,
- *     find-in-page, another script) the animation is cancelled and native behaviour wins.
- *   - Direction change cancels the queue (immediate reversal, no fighting).
- *   - The wheel listener is non-passive only so it can preventDefault; it returns early, without
- *     preventDefault, for everything listed under "stays native".
- *
- * KNOWN LIMITATIONS (read before relying on it)
- *   1. Browsers do not say whether a wheel event came from a mouse or a trackpad. Detection is a
- *      conservative heuristic: an event is treated as a MOUSE notch only when it is a line-mode
- *      event, or a whole-number pixel-mode event of about one notch (deltaY x devicePixelRatio >= 90;
- *      the legacy wheelDeltaY is deliberately NOT used), and the deltas do not vary between
- *      consecutive events (<60 ms apart). Anything unclear is treated as a trackpad and
- *      left native. Consequences: some mice (notably high-resolution or free-spinning wheels and
- *      macOS mice that report small pixel deltas) are treated as trackpads and scroll natively;
- *      a trackpad whose deltas happen to look like mouse notches can be smoothed until its varying
- *      deltas are seen (first event(s) only). A mouse set to fewer than 3 lines per notch (<90 device px)
- *      is also left native.
- *   2. Firefox and Safari report wheel data differently from Chromium. Verify on real devices.
- *   3. Keyboard scrolling is native by design (it cancels any running animation); it is not smoothed.
- *   4. Wheel events inside cross-origin iframes are never delivered to this page.
- *   5. Zoom: stepSize is in CSS px, so one notch moves the same CSS distance at every zoom level.
- *      Ctrl/Cmd + wheel (zoom gesture) is never intercepted.
- *   6. Scrolling of the document only. Element-level smoothing is out of scope.
- *
- * CHANGELOG
- *   1.0.0  Approved as the canonical master. Behaviour identical to the tested 0.1.0-draft.
- *   0.1.0-draft  Initial implementation.
- *
- * CHECKSUM: see smoothscroll.js.sha256 next to this file (SHA-256 of the exact bytes of this file).
- */
-(function (window, document) {
+ * WHAT STAYS NATIVE: touch on phones/tablets, keyboard, scrollbar drag, find-in-page, Ctrl/Cmd + wheel zoom,
+ * horizontal gestures, nested scrollable elements, locked pages, dialogs, [data-lenis-prevent], reduced motion,
+ * and everything when JavaScript fails (all CSS is scoped to html.lenis).
+ * ========================================================================== */
+(function () {
   'use strict';
-
-  if (!window || !document) return;
-  if (window.SmoothScroll && window.SmoothScroll.__loaded) {
-    if (window.console && window.SmoothScroll.options && window.SmoothScroll.options.debug) {
-      console.info('[SmoothScroll] second load ignored');
-    }
-    return; // never initialise twice
-  }
-
-  var VERSION = '1.0.0';
+  var w = window, d = document, root = d.documentElement;
+  if (w.SmoothScroll && w.SmoothScroll.version) return;            // loaded twice: the first copy wins
+  if (typeof w.Lenis !== 'function') return;                        // engine missing: native scrolling
 
   var DEFAULTS = {
-    animationTime: 400,
-    stepSize: 100,
-    accelerationDelta: 50,
-    accelerationMax: 3,
-    pulseAlgorithm: true,
-    pulseScale: 4,
-    anchorSupport: true,
-    anchorDuration: null,
+    lerp: 0.2,
+    wheelMultiplier: 1,
+    anchors: true,
+    anchorOffset: 0,
+    nativeOnTouchDevices: true,
     respectReducedMotion: true,
-    trackpadHoldMs: 1500,
-    ignoreSelector: '[data-smoothscroll="off"], textarea, select, input[type="range"], ' +
-      '[role="dialog"], [aria-modal="true"], dialog[open], [role="listbox"], [role="menu"]',
+    gsap: true,
+    preventSelector: '[data-smoothscroll="off"], dialog[open], [aria-modal="true"], textarea, select',
     debug: false
   };
+  var opts = {}, lenis = null, rafId = 0, idleFrames = 0, gsapTick = null, listening = false;
+  var mqMotion = w.matchMedia('(prefers-reduced-motion: reduce)');
+  var mqTouch = w.matchMedia('(hover: none) and (pointer: coarse)');
 
-  var opts = {};
-  var queue = [];            // active tweens
-  var raf = 0;
-  var expected = 0;          // page position after this script's last write
-  var lastWheelTime = 0;
-  var lastDir = 0;
-  var lastDeltaY = 0;
-  var lastDeltaTime = 0;
-  var trackpadUntil = 0;
-  var running = false;
-  var reducedMq = null;
-  var normalize = 1;
-
-  function log() {
-    if (opts.debug && window.console) console.info.apply(console, ['[SmoothScroll]'].concat([].slice.call(arguments)));
+  function log(m) { if (opts.debug) console.info('[SmoothScroll] ' + m); }
+  function merge(o) {
+    var r = {}, k;
+    for (k in DEFAULTS) r[k] = DEFAULTS[k];
+    for (k in (o || {})) if (Object.prototype.hasOwnProperty.call(DEFAULTS, k)) r[k] = o[k];
+    return r;
   }
-
-  function readOptions() {
-    var user = window.SmoothScrollOptions || {};
-    var out = {};
-    for (var k in DEFAULTS) {
-      if (Object.prototype.hasOwnProperty.call(DEFAULTS, k)) {
-        var v = user[k];
-        out[k] = (v === undefined || v === null || (typeof v !== typeof DEFAULTS[k] && DEFAULTS[k] !== null)) ? DEFAULTS[k] : v;
-      }
-    }
-    if (!(out.animationTime > 0)) out.animationTime = DEFAULTS.animationTime;
-    if (!(out.stepSize > 0)) out.stepSize = DEFAULTS.stepSize;
-    if (!(out.accelerationMax >= 1)) out.accelerationMax = 1;
-    if (!(out.pulseScale > 0)) out.pulseScale = DEFAULTS.pulseScale;
-    return out;
+  function allowed() {
+    return !(opts.respectReducedMotion && mqMotion.matches) && !(opts.nativeOnTouchDevices && mqTouch.matches);
+  }
+  function lockedPage() {                                             // site scroll-lock via overflow: hidden/clip
+    return /hidden|clip/.test(getComputedStyle(d.body).overflowY + getComputedStyle(root).overflowY);
+  }
+  function prevent(node) {
+    if (node === d.body) return lockedPage();
+    return !!(node.matches && node.matches(opts.preventSelector));
   }
 
-  /* ---------- easing ---------- */
-  function pulseRaw(x) {
-    x = x * opts.pulseScale;
-    if (x < 1) return x - (1 - Math.exp(-x));
-    var start = Math.exp(-1);
-    x -= 1;
-    return start + (1 - Math.exp(-x)) * (1 - start);
-  }
-  function ease(p) {
-    if (p <= 0) return 0;
-    if (p >= 1) return 1;
-    return opts.pulseAlgorithm ? pulseRaw(p) * normalize : p;
-  }
-
-  /* ---------- page geometry ---------- */
-  function now() {
-    return (window.performance && performance.now) ? performance.now() : Date.now();
-  }
-  function pageY() {
-    return window.pageYOffset || document.documentElement.scrollTop || 0;
-  }
-  function maxScroll() {
-    var h = Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0);
-    return Math.max(0, h - document.documentElement.clientHeight);
-  }
-  function writeY(y) {
-    try {
-      window.scrollTo({ top: y, left: window.pageXOffset || 0, behavior: 'instant' });
-    } catch (e) {
-      window.scrollTo(window.pageXOffset || 0, y);
-    }
-    expected = pageY();
-  }
-  // true when something has locked page scrolling (drawer / modal pattern)
-  function pageLocked() {
-    var html = document.documentElement, body = document.body;
-    function bad(el) {
-      if (!el) return false;
-      var cs = window.getComputedStyle(el);
-      return cs.overflowY === 'hidden' || cs.overflowY === 'clip' || (el === body && cs.position === 'fixed');
-    }
-    return bad(html) || bad(body);
-  }
-
-  /* ---------- tween loop ---------- */
-  function cancel() {
-    queue.length = 0;
-    if (raf) { window.cancelAnimationFrame(raf); raf = 0; }
-  }
-
+  // Frame loop: runs only while Lenis is moving, then sleeps (no idle CPU). With GSAP, gsap.ticker drives it.
   function frame(t) {
-    raf = 0;
-    if (!queue.length) return;
-    var y = pageY();
-    if (Math.abs(y - expected) > 2) { log('external scroll, cancelled'); cancel(); return; }
-
-    var sum = 0;
-    for (var i = queue.length - 1; i >= 0; i--) {
-      var q = queue[i];
-      var el = Math.min(Math.max(t - q.start, 0), q.duration);
-      var done = Math.round(q.delta * ease(el / q.duration));
-      sum += done - q.last;
-      q.last = done;
-      if (el >= q.duration) queue.splice(i, 1);
-    }
-    if (sum) writeY(Math.min(Math.max(y + sum, 0), maxScroll()));
-    if (queue.length) raf = window.requestAnimationFrame(frame);
+    rafId = 0;
+    if (!lenis) return;
+    lenis.raf(t);
+    idleFrames = lenis.isScrolling ? 0 : idleFrames + 1;
+    if (idleFrames < 10) rafId = requestAnimationFrame(frame);
+  }
+  function wake() {
+    idleFrames = 0;
+    if (!lenis || gsapTick || rafId) return;
+    lenis.time = 0;                                                   // first frame after sleep: no time jump
+    rafId = requestAnimationFrame(frame);
   }
 
-  function push(delta, duration) {
-    queue.push({ delta: delta, start: now(), last: 0, duration: duration });
-    if (!raf) {
-      expected = pageY();
-      raf = window.requestAnimationFrame(frame);
-    }
+  function syncGSAP(gsap, ST) {
+    if (!lenis || gsapTick || !gsap || !gsap.ticker) return false;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    gsapTick = function (time) { lenis.raf(time * 1000); };
+    gsap.ticker.add(gsapTick);
+    gsap.ticker.lagSmoothing(0);
+    if (ST && ST.update) lenis.on('scroll', ST.update);
+    log('synchronised with GSAP' + (ST ? ' + ScrollTrigger' : ''));
+    return true;
   }
 
-  /* ---------- wheel ---------- */
-  // First scrollable ancestor that can still move in this direction, or an opt-out element.
-  // Returns null when the page itself should scroll.
-  function nativeOwner(el, dir) {
-    var sel = opts.ignoreSelector;
-    while (el && el.nodeType === 1 && el !== document.body && el !== document.documentElement) {
-      if (sel) {
-        try { if (el.matches && el.matches(sel)) return el; } catch (e) { sel = ''; }
-      }
-      var cs = window.getComputedStyle(el), oy = cs.overflowY;
-      if ((oy === 'auto' || oy === 'scroll' || oy === 'overlay') && el.scrollHeight > el.clientHeight + 1) {
-        if (dir > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return el;
-      }
-      el = el.parentElement;
-    }
-    return null;
+  function anchorTarget(a) {
+    if (!a || a.target && a.target !== '_self' || a.hasAttribute('download')) return null;
+    var href = a.getAttribute('href') || '';
+    if (href.indexOf('#') < 0 || a.origin !== location.origin || a.pathname !== location.pathname || a.search !== location.search) return null;
+    var id = decodeURIComponent(a.hash.slice(1));
+    if (!id || id === 'top') return { el: null, y: 0, hash: a.hash };
+    var el = d.getElementById(id) || d.getElementsByName(id)[0];
+    return el ? { el: el, hash: a.hash } : null;
   }
-
-  // Conservative: true only for clear mouse-wheel notches.
-  function looksLikeMouse(e, t) {
-    var dy = e.deltaY, mouse;
-    if (e.deltaMode === 1 || e.deltaMode === 2) {
-      mouse = true; // line / page mode
-    } else {
-      // pixel mode: a notch is ~100 device px (deltaY * devicePixelRatio stays ~100 at any browser zoom);
-      // small pixel deltas are what trackpads and macOS mice send, so they stay native
-      var devPx = Math.abs(dy) * (window.devicePixelRatio || 1);
-      mouse = devPx >= 90 && Math.abs(dy - Math.round(dy)) < 0.01;
-    }
-    // trackpads and inertia emit streams of changing magnitudes; mouse notches are identical
-    if (t - lastDeltaTime < 60 && lastDeltaY !== 0 && Math.abs(dy) !== Math.abs(lastDeltaY)) {
-      trackpadUntil = t + opts.trackpadHoldMs;
-    }
-    lastDeltaY = dy;
-    lastDeltaTime = t;
-    return mouse && t >= trackpadUntil;
+  function anchorY(el) {
+    var pad = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+    var margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    return el.getBoundingClientRect().top + w.scrollY - pad - margin - (+opts.anchorOffset || 0);
   }
-
-  function onWheel(e) {
-    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) { return; }
-    var dy = e.deltaY, dx = e.deltaX;
-    if (!dy || Math.abs(dx) > Math.abs(dy)) return;
-
-    var t = now();
-    if (!looksLikeMouse(e, t)) { cancel(); return; }
-
-    var dir = dy > 0 ? 1 : -1;
-    if (nativeOwner(e.target, dir)) { cancel(); return; }
-    if (pageLocked()) { cancel(); return; }
-
-    var y = raf ? expected : pageY();
-    var pending = 0;
-    for (var i = 0; i < queue.length; i++) pending += queue[i].delta - queue[i].last;
-    var max = maxScroll();
-    var projected = y + pending;
-    if ((dir > 0 && projected >= max - 0.5) || (dir < 0 && projected <= 0.5)) {
-      // already at the end: let the browser handle it (scroll chaining, overscroll, pull to refresh)
-      if (!queue.length) return;
-      e.preventDefault();
-      return;
-    }
-
-    if (dir !== lastDir) cancel();
-    lastDir = dir;
-
-    var notches = e.deltaMode === 1 ? Math.max(1, Math.round(Math.abs(dy) / 3)) :
-      e.deltaMode === 2 ? 5 : Math.max(1, Math.min(5, Math.round(Math.abs(dy) * (window.devicePixelRatio || 1) / 100)));
-    var factor = 1;
-    var elapsed = t - lastWheelTime;
-    if (opts.accelerationMax > 1 && elapsed < opts.accelerationDelta && elapsed > 0) {
-      factor = Math.min((1 + opts.accelerationDelta / elapsed) / 2, opts.accelerationMax);
-    }
-    lastWheelTime = t;
-
-    var delta = dir * notches * opts.stepSize * factor;
-    var room = dir > 0 ? max - projected : projected; // never queue past the ends
-    if (Math.abs(delta) > room) delta = dir * room;
-
-    e.preventDefault();
-    push(delta, opts.animationTime);
+  function focusTarget(el) {
+    if (!el) return;
+    if (!el.matches('a[href],button,input,select,textarea,[tabindex]')) el.setAttribute('tabindex', '-1');
+    el.focus({ preventScroll: true });
   }
-
-  /* ---------- anchors ---------- */
-  function cssPx(v) { var n = parseFloat(v); return isNaN(n) ? 0 : n; }
-
   function onClick(e) {
-    if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-    if (!a || a.target && a.target !== '_self' || a.hasAttribute('download')) return;
-    if (a.closest('[data-smoothscroll="off"]')) return;
-    var u;
-    try { u = new URL(a.href, window.location.href); } catch (err) { return; }
-    if (u.origin !== window.location.origin || u.pathname !== window.location.pathname ||
-        u.search !== window.location.search || !u.hash || u.hash === '#') return;
-    var id;
-    try { id = decodeURIComponent(u.hash.slice(1)); } catch (err2) { id = u.hash.slice(1); }
-    var target = document.getElementById(id) || document.querySelector('[name="' + id.replace(/"/g, '\\"') + '"]');
-    if (!target || pageLocked()) return;
-
+    if (!lenis || lenis.isStopped || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest('a[href]'), t = anchorTarget(a);
+    if (!t) return;
     e.preventDefault();
-    var padTop = cssPx(window.getComputedStyle(document.documentElement).scrollPaddingTop);
-    var margin = cssPx(window.getComputedStyle(target).scrollMarginTop);
-    var dest = Math.min(Math.max(target.getBoundingClientRect().top + pageY() - padTop - margin, 0), maxScroll());
-    glide(dest, opts.anchorDuration || opts.animationTime);
-
-    if (window.location.hash !== u.hash && window.history && history.pushState) history.pushState(null, '', u.hash);
-    if (!target.hasAttribute('tabindex') && !/^(a|button|input|select|textarea)$/i.test(target.tagName)) {
-      target.setAttribute('tabindex', '-1');
-    }
-    try { target.focus({ preventScroll: true }); } catch (err3) { /* ignore */ }
+    if (location.hash !== t.hash || t.y === 0) history.pushState(null, '', t.y === 0 && !t.el ? location.pathname + location.search : t.hash);
+    lenis.scrollTo(t.el ? anchorY(t.el) : 0, { onComplete: function () { focusTarget(t.el); } });
+    wake();
   }
-
-  function glide(y, duration) {
-    cancel();
-    var delta = Math.round(y - pageY());
-    if (delta) { lastDir = delta > 0 ? 1 : -1; push(delta, duration); }
-  }
-
-  /* ---------- cancel on anything that is not the wheel ---------- */
-  function onNativeInput() { cancel(); }
-  function onKey(e) {
-    if (/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| |Spacebar)$/.test(e.key)) cancel();
-  }
-  function onVisibility() { if (document.hidden) cancel(); }
-
-  /* ---------- lifecycle ---------- */
-  var listeners = [];
-  function on(target, type, fn, o) {
-    target.addEventListener(type, fn, o);
-    listeners.push([target, type, fn, o]);
-  }
+  function onMedia() { if (allowed()) start(); else stop(true); }
+  function onLoad() { if (lenis) lenis.resize(); }
 
   function start() {
-    if (running) return;
-    running = true;
-    on(window, 'wheel', onWheel, { passive: false });
-    on(window, 'keydown', onKey, true);
-    on(window, 'mousedown', onNativeInput, true);   // scrollbar drag, text selection
-    on(window, 'touchstart', onNativeInput, { passive: true, capture: true });
-    on(window, 'pagehide', onNativeInput);
-    on(document, 'visibilitychange', onVisibility);
-    if (opts.anchorSupport) on(document, 'click', onClick);
-    API.active = true;
-    log('started');
+    if (lenis || !allowed()) return !!lenis;
+    lenis = new w.Lenis({
+      lerp: +opts.lerp, wheelMultiplier: +opts.wheelMultiplier,
+      smoothWheel: true, syncTouch: false, allowNestedScroll: true, prevent: prevent,
+      anchors: false, autoRaf: false, autoResize: true, overscroll: true, respectReducedMotion: false
+    });
+    lenis.on('virtual-scroll', wake);
+    if (!(opts.gsap && syncGSAP(w.gsap, w.ScrollTrigger))) wake();
+    log('started (Lenis ' + w.lenisVersion + ', lerp ' + opts.lerp + ')');
+    return true;
   }
-
-  function stop() {
-    cancel();
-    while (listeners.length) {
-      var l = listeners.pop();
-      l[0].removeEventListener(l[1], l[2], l[3]);
+  function stop(teardown) {
+    if (!lenis) return;
+    if (teardown) {
+      if (gsapTick && w.gsap) w.gsap.ticker.remove(gsapTick);
+      if (rafId) cancelAnimationFrame(rafId);
+      gsapTick = null; rafId = 0;
+      lenis.destroy(); lenis = null;
+      log('stopped (native scrolling)');
+    } else {
+      lenis.stop();
     }
-    running = false;
-    API.active = false;
-    log('stopped');
   }
 
-  function reducedMotion() {
-    return !!(opts.respectReducedMotion && reducedMq && reducedMq.matches);
-  }
-  function onReducedChange() { if (reducedMotion()) stop(); else if (!API.__destroyed) start(); }
-
-  function init() {
-    if (running) return;
-    API.__destroyed = false;
-    try {
-      opts = readOptions();
-      API.options = opts;
-      var n = pulseRaw(1);
-      normalize = n > 0 ? 1 / n : 1;
-      if (!('onwheel' in window) || !window.requestAnimationFrame) { log('unsupported browser, staying native'); return; }
-      reducedMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-      if (reducedMq) {
-        if (reducedMq.addEventListener) reducedMq.addEventListener('change', onReducedChange);
-        else if (reducedMq.addListener) reducedMq.addListener(onReducedChange);
+  var api = {
+    version: '2.0.0',
+    get active() { return !!lenis && !lenis.isStopped; },
+    get lenis() { return lenis; },
+    get options() { return merge(opts); },
+    init: function (o) {
+      if (lenis) return true;
+      opts = merge(o || w.SmoothScrollOptions);
+      if (!listening) {
+        listening = true;
+        mqMotion.addEventListener('change', onMedia);
+        mqTouch.addEventListener('change', onMedia);
+        if (opts.anchors) d.addEventListener('click', onClick);
+        w.addEventListener('load', onLoad);
       }
-      if (!reducedMotion()) start();
-    } catch (err) {
-      stop();
-      if (window.console) console.warn('[SmoothScroll] init failed, native scrolling kept', err);
-    }
-  }
-
-  function destroy() {
-    API.__destroyed = true;
-    stop();
-    if (reducedMq) {
-      if (reducedMq.removeEventListener) reducedMq.removeEventListener('change', onReducedChange);
-      else if (reducedMq.removeListener) reducedMq.removeListener(onReducedChange);
-      reducedMq = null;
-    }
-  }
-
-  var API = {
-    __loaded: true,
-    __destroyed: false,
-    version: VERSION,
-    active: false,
-    options: DEFAULTS,
-    init: init,
-    destroy: destroy,
-    scrollTo: function (y, duration) {
-      if (reducedMotion() || !running) { window.scrollTo(0, y); return; }
-      glide(Math.min(Math.max(+y || 0, 0), maxScroll()), duration > 0 ? duration : opts.animationTime);
-    }
+      return start();
+    },
+    destroy: function () {
+      stop(true);
+      if (listening) {
+        listening = false;
+        mqMotion.removeEventListener('change', onMedia);
+        mqTouch.removeEventListener('change', onMedia);
+        d.removeEventListener('click', onClick);
+        w.removeEventListener('load', onLoad);
+      }
+    },
+    stop: function () { stop(false); },
+    start: function () { if (lenis) { lenis.start(); wake(); } else if (listening) start(); },
+    scrollTo: function (target, o) {
+      if (typeof target === 'string') target = target === '#top' ? 0 : d.querySelector(target);
+      if (target && typeof target === 'object' && 'getBoundingClientRect' in target) target = lenis ? anchorY(target) : target;
+      if (!lenis) {                                                    // inactive: native, honours reduced motion
+        if (typeof target === 'number') w.scrollTo(0, target); else if (target) target.scrollIntoView();
+        return;
+      }
+      lenis.scrollTo(target, o); wake();
+    },
+    resize: function () { if (lenis) lenis.resize(); },
+    syncGSAP: syncGSAP
   };
-  window.SmoothScroll = API;
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
-  else init();
-})(window, document);
+  w.SmoothScroll = api;
+  api.init();
+})();

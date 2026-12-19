@@ -16,7 +16,14 @@ npm run build:css                                 # after any SCSS change (sass,
 - `index.html`: the homepage; `coming-soon.html`: placeholder that every unbuilt inner page links to (`?page=...`).
 - `scss/` (abstracts, base, components, layout, sections) compiled to `css/main.css`.
 - `js/main.js` imports `js/components/*`: navigation, disclosure (stage expanders, FAQ accordion), adaptive-carousel (Doc 07 Section 21 capacity formula, Swiper lazy-loaded only when needed), journey (measured curve through the stage photos), motion (preloader, chapter environment, GSAP choreography), enquiry-form, lightbox.
-- `assets/js/smoothscroll.js` is the approved master, byte-identical (SHA-256 `3cf463bf...47d0`). Loaded with `window.SmoothScrollOptions = { respectReducedMotion: true }`, deferred before GSAP, ScrollTrigger and the module.
+- Smooth scrolling: approved **SmoothScroll 2.0.0** from the engineering library (bundles Lenis 1.3.27, lerp 0.2, the DSU Online behaviour), installed 2026-12-19 in place of 1.0.0. Files copied unchanged and checked by SHA-256 against `assets/smoothscroll.sha256` in the library:
+  - `assets/js/smoothscroll.js` (master, `c9fab611...633e`), `assets/js/smoothscroll.min.js` (served, `ad5f7d74...d9b6`)
+  - `assets/css/smoothscroll.css` (`b51db146...e474`), `assets/css/smoothscroll.min.css` (served, `b0d932db...fc90`)
+  - Loaded once, `defer`, after GSAP and ScrollTrigger (so it drives `gsap.ticker` and updates ScrollTrigger) and before `js/main.js`; also on `coming-soon.html`. Configuration: `window.SmoothScrollOptions = { respectReducedMotion: true }` (all other values are the master defaults).
+  - Native scrolling stays on touch devices, with reduced motion, for keyboard, Ctrl + wheel zoom, scrollbar drag, nested scroll areas, the open lightbox and menu (page locked), and without JavaScript.
+  - Compatibility changes: the page is locked (`overflow: hidden`) while the preloader shows, with an 8 s inline failsafe that unlocks it even if `main.js` never loads; `scrollbar-gutter: stable` so locking never shifts the layout; doodles have `pointer-events: none` (the hero swirl was blocking the Enquire button at 1366 x 768).
+  - Verification: `python qa/scroll.py` (45 checks, results in `qa/scroll-results.txt`).
+  - Open item for the owner: Document 17, Section 8 still describes SmoothScroll 1.0.0 and prohibits Lenis, while the library master is 2.0.0 built on Lenis. The standard text needs updating by the owner; it was not edited here.
 - Vendor: GSAP 3.15.1, ScrollTrigger, Swiper 14.5.0 in `assets/js/vendor/`.
 
 ## Design system
@@ -47,6 +54,7 @@ The Four Quadrants concept: the shield outline draws in, the four emblem quadran
 | `python qa/interact.py` | 36/36 (includes header hide and return): preloader frames and exit, session skip, keyboard dropdowns, Escape and focus return, stage expanders, chapter environment, FAQ hash links, form validation and the "not sent" demo message, lightbox keys and focus, skip link, mobile drawer, sticky CTA, reduced motion, no-JS |
 | `node tests/enquiry-validate.test.mjs` | 130 cases passed |
 | `node tests/capacity.test.mjs` | passed |
+| `python qa/scroll.py` | 45/45: wheel curve and reversal match DSU Online, ScrollTrigger in step both ways, anchors with focus, keyboard, Ctrl + wheel, lightbox, menu and preloader locks release, reduced motion, touch, no JS, 11 widths 320 to 2560, zoom 67 to 200% |
 | Impeccable detector | Remaining: 12 `cramped-padding` false positives (full-bleed sections and the FAQ hairline). The doodles go against Impeccable's ban on sketch SVG; they are kept on purpose because the owner's reference asks for them |
 | Unslop pass | Light slop. Fixed: radial colour washes in hero and admissions, the side-stripe chapter index (now a dot), red "Demo" pills (now quiet outline tags), a multi-hue gradient (now four stage segments), weight 900 headings |
 

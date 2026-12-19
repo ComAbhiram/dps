@@ -42,6 +42,7 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: calc(var(--masthead-h) + 1.5rem);
+  scrollbar-gutter: stable; // locking the page (menu, lightbox, preloader) never shifts the layout
 }
 
 body {
@@ -57,7 +58,8 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-html.is-locked body { overflow: hidden; }
+html.is-locked body,
+html.is-preloading body { overflow: hidden; }
 
 img,
 svg,
@@ -277,6 +279,7 @@ html::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); 
   stroke-linejoin: round;
   overflow: visible;
   flex: none;
+  pointer-events: none; // decoration never blocks a link or button underneath
 }
 
 .section-title .doodle--sparks {

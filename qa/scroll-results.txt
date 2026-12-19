@@ -1,0 +1,51 @@
+PASS SmoothScroll 2.0.0 active (Lenis 1.3.27, lerp 0.2)
+PASS smoothscroll loaded exactly once  [1]
+     1 notch                  DPS final    100 t50 93 t90 209 t99 376   |  DSU final 100 t50 79 t90 212 t99 379
+     3 fast notches           DPS final    300 t50 218 t90 351 t99 534   |  DSU final 300 t50 188 t90 322 t99 505
+     5 slow notches           DPS final    500 t50 405 t90 739 t99 939   |  DSU final 500 t50 397 t90 697 t99 880
+     trackpad-like 20 x 8px   DPS final    160 t50 656 t90 1090 t99 1289   |  DSU final 160 t50 593 t90 1144 t99 1360
+PASS 1-notch distance matches DSU (100px)  [100]
+PASS 1-notch glide within 50 ms of DSU at t90  [209 vs 212]
+PASS direction reversal matches DSU (peak within 40px, returns to start)  [peak +240 vs DSU +226, end 0]
+PASS Ctrl + wheel left to the browser (zoom works)
+PASS ScrollTrigger reads the same scroll position  [{'y': 3600, 'st': 3600, 'n': 19}]
+PASS scrubbed journey path draws on scroll down and undraws on scroll up  [1.000 > 0.000 < 1.000]
+PASS reveal animations completed after scrolling past
+PASS sticky chapter index follows the scroll
+PASS anchor link glides to its target  [100]
+PASS anchor target receives focus
+PASS keyboard PageDown scrolls natively
+PASS keyboard Home returns to top
+PASS page does not scroll behind the open lightbox
+PASS page scrolls again after the lightbox closes
+PASS no console errors on desktop run  [[]]
+PASS no scrolling behind the preloader
+PASS scrolling works after the preloader
+PASS page does not scroll behind the open menu (1024px)
+PASS page scrolls after the menu closes
+PASS reduced motion: smoothing off, native scrolling
+PASS touch phone: native scrolling kept
+PASS JavaScript off: page scrolls natively
+PASS JavaScript off: no lock classes
+PASS 320px: wheel top>bottom>top, no overflow, no errors  [bottom=True top=True overflow=-12 errors=[]]
+PASS 375px: wheel top>bottom>top, no overflow, no errors  [bottom=True top=True overflow=-12 errors=[]]
+PASS 390px: wheel top>bottom>top, no overflow, no errors  [bottom=True top=True overflow=-12 errors=[]]
+PASS 430px: wheel top>bottom>top, no overflow, no errors  [bottom=True top=True overflow=-12 errors=[]]
+PASS 768px: wheel top>bottom>top, no overflow, no errors  [bottom=True top=True overflow=-12 errors=[]]
+PASS 1024px: wheel top>bottom>top, no overflow, no errors  [bottom=True top=True overflow=-12 errors=[]]
+PASS 1280px: wheel top>bottom>top, no overflow, no errors  [bottom=True top=True overflow=-12 errors=[]]
+PASS 1366px: wheel top>bottom>top, no overflow, no errors  [bottom=True top=True overflow=-12 errors=[]]
+PASS 1440px: wheel top>bottom>top, no overflow, no errors  [bottom=True top=True overflow=-12 errors=[]]
+PASS 1920px: wheel top>bottom>top, no overflow, no errors  [bottom=True top=True overflow=-12 errors=[]]
+PASS 2560px: wheel top>bottom>top, no overflow, no errors  [bottom=True top=True overflow=-12 errors=[]]
+PASS zoom 67% at 1366: wheel top>bottom>top, no overflow, no errors  [bottom=True top=True overflow=-12 errors=[]]
+PASS zoom 75% at 1366: wheel top>bottom>top, no overflow, no errors  [bottom=True top=True overflow=-12 errors=[]]
+PASS zoom 80% at 1366: wheel top>bottom>top, no overflow, no errors  [bottom=True top=True overflow=-12 errors=[]]
+PASS zoom 90% at 1366: wheel top>bottom>top, no overflow, no errors  [bottom=True top=True overflow=-12 errors=[]]
+PASS zoom 100% at 1366: wheel top>bottom>top, no overflow, no errors  [bottom=True top=True overflow=-12 errors=[]]
+PASS zoom 110% at 1366: wheel top>bottom>top, no overflow, no errors  [bottom=True top=True overflow=-12 errors=[]]
+PASS zoom 125% at 1366: wheel top>bottom>top, no overflow, no errors  [bottom=True top=True overflow=-12 errors=[]]
+PASS zoom 150% at 1366: wheel top>bottom>top, no overflow, no errors  [bottom=True top=True overflow=-12 errors=[]]
+PASS zoom 200% at 1366: wheel top>bottom>top, no overflow, no errors  [bottom=True top=True overflow=-12 errors=[]]
+
+45/45 passed
