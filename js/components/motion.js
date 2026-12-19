@@ -66,10 +66,20 @@ export function initMotion(introDelayPromise) {
     tl.fromTo(q('.hero__media', hero), { clipPath: 'inset(0% 0% 0% 100%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut', clearProps: 'clipPath' })
       .from(q('.hero__little', hero), { y: 24, opacity: 0, duration: 0.9 }, '<0.3')
       .from(q('.hero__big', hero), { y: 40, opacity: 0 }, '<0.15')
-      .fromTo(qa('.hero .doodle--squiggle, .hero__swirl, .hero__sparks, .hero__plane', hero), { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1, stagger: 0.12, ease: 'power2.inOut' }, '-=0.5')
+      .fromTo(qa('.hero .doodle--squiggle, .hero__sparks, .hero__plane', hero), { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1, stagger: 0.12, ease: 'power2.inOut' }, '-=0.5')
       // The lede stays visible from first paint: it is the LCP element.
       .from(q('.hero__actions', hero), { y: 18, opacity: 0, duration: 0.9 }, '<')
       .from(qa('.hero__questions.is-active li', hero), { y: 14, opacity: 0, stagger: 0.22, duration: 0.7 }, '-=0.6');
+    // The swirl is drawn like a pen stroke after the buttons land, then slowly erased and
+    // redrawn every few seconds, so the line keeps feeling hand-made.
+    const swirl = q('.hero__swirl', hero);
+    if (swirl) {
+      gsap.set(swirl, { strokeDasharray: 1, strokeDashoffset: 1 });
+      tl.add(() => {
+        gsap.timeline({ repeat: -1, repeatDelay: 3.5, yoyo: true })
+          .to(swirl, { strokeDashoffset: 0, duration: 2.4, ease: 'power1.inOut' });
+      }, '-=0.2');
+    }
     tl.progress(0); // set start states before the preloader lifts
     Promise.resolve(introDelayPromise).then(() => tl.play());
 

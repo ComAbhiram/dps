@@ -40,9 +40,10 @@ with sync_playwright() as p:
     check("masthead transparent over the hero", pg.evaluate("getComputedStyle(document.querySelector('.masthead')).backgroundColor") in ("rgba(0, 0, 0, 0)", "transparent"))
     pg.locator(".hero__dots button").nth(2).click(); pg.wait_for_timeout(1200)
     check("hero dot shows its slide and its questions", pg.evaluate("[document.querySelector('[data-hero-slider]').swiper.realIndex, document.querySelectorAll('.hero__questions.is-active').length, document.querySelector('[data-hero-notes=\"2\"]').classList.contains('is-active')]") == [2, 1, True])
-    pg.locator("[data-hero-pause]").click()
+    check("hero pause button hidden until keyboard focus", pg.locator("[data-hero-pause]").bounding_box()["width"] <= 12)
+    pg.locator("[data-hero-pause]").focus(); pg.keyboard.press("Enter"); pg.evaluate("document.activeElement.blur()")
     check("hero pause button stops the slideshow", pg.evaluate("document.querySelector('[data-hero-slider]').swiper.autoplay.running") is False and pg.locator("[data-hero-pause]").get_attribute("aria-pressed") == "true")
-    pg.locator("[data-hero-pause]").click(); pg.mouse.move(5, 5)
+    pg.locator("[data-hero-pause]").focus(); pg.keyboard.press("Enter"); pg.evaluate("document.activeElement.blur()"); pg.mouse.move(5, 5)
 
     # --- Desktop dropdown via keyboard ---
     t = pg.locator('[aria-controls="sub-learning"]')

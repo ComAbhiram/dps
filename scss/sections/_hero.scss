@@ -85,7 +85,7 @@
     }
 
     @include up($bp-lg) {
-      padding-block: calc(var(--masthead-h) + 3rem) 4rem;
+      padding-block: calc(var(--masthead-h) + 3rem) 6.5rem; // room for the swirl under the buttons
       padding-right: clamp(1.5rem, 3vw, 3rem);
 
       &::before { inset: 0 0 0 -100vw; border-radius: 0; margin-top: 0; }
@@ -169,6 +169,8 @@
   }
 
   &__actions {
+    position: relative;
+    z-index: 1; // buttons always sit above the swirl line
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -191,11 +193,13 @@
     &:hover { border-color: var(--c-sun); }
   }
 
+  // a loose pen line that curls out from under the buttons, always behind them
   &__swirl {
     position: absolute;
-    left: -1rem;
-    bottom: 0.75rem;
-    width: clamp(9rem, 14vw, 13rem);
+    z-index: 0;
+    left: -1.5rem;
+    bottom: -0.5rem;
+    width: clamp(8rem, 11vw, 10.5rem);
     height: auto;
     aspect-ratio: 220 / 120;
     color: var(--c-sun);
@@ -297,6 +301,16 @@
     }
   }
 
+  // Hidden from view (the slideshow also pauses on hover and focus), but a keyboard user who
+  // tabs to it still gets a visible Pause/Play button (WCAG 2.2.2).
+  &__pause:not(:focus-visible) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
   &__pause {
     display: grid;
     place-items: center;
@@ -341,7 +355,6 @@
   }
 }
 
-.hero-note { margin-top: 1rem; }
 
 // the paper plane drifts, as if it has just been thrown
 @media (prefers-reduced-motion: no-preference) {
