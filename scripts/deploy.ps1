@@ -23,7 +23,7 @@ try {
     $runId = [Guid]::NewGuid().ToString('N')
     $archive = Join-Path ([IO.Path]::GetTempPath()) "dps-$runId.tar"
     $remoteArchive = "/tmp/dps-$runId.tar"
-    & git archive --format=tar "--output=$archive" $commit -- @($settings.publishPaths)
+    & git -c core.autocrlf=false archive --format=tar "--output=$archive" $commit -- @($settings.publishPaths)
     if ($LASTEXITCODE -ne 0) { throw 'Unable to create committed website archive.' }
     & scp -i $identity -P $settings.sshPort -o BatchMode=yes -o StrictHostKeyChecking=yes $archive "${connection}:$remoteArchive"
     if ($LASTEXITCODE -ne 0) { throw "Upload failed. Local archive retained: $archive" }
