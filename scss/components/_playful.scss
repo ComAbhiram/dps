@@ -1,0 +1,68 @@
+@use "../abstracts" as *;
+
+// Playful hover moments: small, quick and only for people who have not asked for less motion.
+// Cards hop and tilt like paper on a desk; icons flicker and spin as if they were just switched on.
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .pillar {
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s var(--ease-out);
+
+    &:hover {
+      transform: translateY(-6px) rotate(-1deg);
+      box-shadow: 0 18px 30px -18px rgb(13 8 72 / 0.55);
+      z-index: 1;
+    }
+
+    &:nth-child(even):hover { transform: translateY(-6px) rotate(1deg); }
+    &:hover .pillar__motif { animation: icon-flicker-spin 0.9s ease-in-out; }
+  }
+
+  .stage__body,
+  .news-card,
+  .event-card,
+  .essentials__links a {
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s var(--ease-out);
+  }
+
+  .stage:hover .stage__body,
+  .news-card:hover,
+  .event-card:hover { transform: translateY(-6px) rotate(-0.8deg); box-shadow: 0 22px 36px -22px rgb(13 8 72 / 0.5); }
+
+  .stage:hover .stage__photo { animation: hop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+  .gallery__item {
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    &:hover { transform: rotate(-1.5deg) scale(1.02); z-index: 1; }
+    &:nth-child(even):hover { transform: rotate(1.5deg) scale(1.02); }
+  }
+
+  .space figure { transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .space:hover figure { transform: rotate(-1deg) translateY(-4px); }
+
+  .essentials__links a:hover { transform: rotate(-1.5deg) translateY(-2px); }
+
+  .steps__list li:hover .steps__num { animation: hop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+  .section-title:hover .doodle--sparks { animation: wiggle 0.6s ease-in-out; }
+}
+
+@keyframes icon-flicker-spin {
+  0% { transform: rotate(0deg) scale(1); opacity: 1; }
+  10% { opacity: 0.25; }
+  18% { opacity: 1; }
+  26% { opacity: 0.35; }
+  34% { opacity: 1; transform: rotate(40deg) scale(1.15); }
+  100% { transform: rotate(360deg) scale(1); opacity: 1; }
+}
+
+@keyframes hop {
+  0%, 100% { translate: 0 0; }
+  40% { translate: 0 -10px; }
+  70% { translate: 0 2px; }
+}
+
+@keyframes wiggle {
+  0%, 100% { rotate: 0deg; }
+  25% { rotate: -14deg; }
+  60% { rotate: 10deg; }
+}

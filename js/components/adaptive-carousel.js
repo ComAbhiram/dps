@@ -7,7 +7,7 @@
 const GAP = 20;
 let swiperLoader;
 
-const loadSwiper = () => {
+export const loadSwiper = () => {
   swiperLoader ??= new Promise((resolve, reject) => {
     const css = document.createElement('link');
     css.rel = 'stylesheet';

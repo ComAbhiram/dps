@@ -275,3 +275,40 @@ $nav-bp: 1180px;
   .primary-nav,
   .primary-nav__sub { transition: none !important; animation: none !important; transform: none !important; }
 }
+
+// ---------- Transparent masthead over the hero (until the page scrolls) ----------
+.site-header--overlay:not(.is-scrolled) {
+  .masthead {
+    background: transparent;
+    backdrop-filter: none;
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .brand__name { color: rgb(255 255 255 / 0.85); }
+  .brand__name span { color: #fff; }
+
+  @include up($nav-bp) {
+    .primary-nav__link,
+    .primary-nav__toggle { color: #fff; }
+
+    .primary-nav__link:hover,
+    .primary-nav__toggle:hover,
+    .primary-nav__toggle[aria-expanded="true"] { color: var(--c-sun); background: rgb(255 255 255 / 0.1); }
+
+    .primary-nav__visit { --btn-fg: #fff; --btn-bg-hover: rgb(255 255 255 / 0.14); border-color: rgb(255 255 255 / 0.6); }
+  }
+
+  .menu-toggle { background: transparent; color: #fff; border-color: rgb(255 255 255 / 0.6); }
+}
+
+// an open mobile menu always sits on a solid masthead
+.menu-open .site-header--overlay .masthead {
+  background: rgb(255 255 255 / 0.97);
+}
+
+.menu-open .site-header--overlay:not(.is-scrolled) {
+  .brand__name { color: var(--c-ink-soft); }
+  .brand__name span { color: var(--c-indigo-700); }
+  .menu-toggle { background: #fff; color: var(--c-indigo-700); border-color: var(--c-indigo-200); }
+}

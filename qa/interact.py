@@ -36,6 +36,14 @@ with sync_playwright() as p:
     pg.goto(BASE); pg.wait_for_timeout(2600)
     check("preloader skipped on repeat visit in same session", pg.evaluate("sessionStorage.getItem('dpsm-preloader')") == "1")
 
+    # --- Hero: transparent masthead over the photo, slideshow dots, pause and question sets ---
+    check("masthead transparent over the hero", pg.evaluate("getComputedStyle(document.querySelector('.masthead')).backgroundColor") in ("rgba(0, 0, 0, 0)", "transparent"))
+    pg.locator(".hero__dots button").nth(2).click(); pg.wait_for_timeout(1200)
+    check("hero dot shows its slide and its questions", pg.evaluate("[document.querySelector('[data-hero-slider]').swiper.realIndex, document.querySelectorAll('.hero__questions.is-active').length, document.querySelector('[data-hero-notes=\"2\"]').classList.contains('is-active')]") == [2, 1, True])
+    pg.locator("[data-hero-pause]").click()
+    check("hero pause button stops the slideshow", pg.evaluate("document.querySelector('[data-hero-slider]').swiper.autoplay.running") is False and pg.locator("[data-hero-pause]").get_attribute("aria-pressed") == "true")
+    pg.locator("[data-hero-pause]").click(); pg.mouse.move(5, 5)
+
     # --- Desktop dropdown via keyboard ---
     t = pg.locator('[aria-controls="sub-learning"]')
     t.focus(); pg.keyboard.press("Enter")
@@ -133,6 +141,7 @@ with sync_playwright() as p:
     pg.evaluate("document.querySelector('.pillars').scrollIntoView()"); pg.wait_for_timeout(300)
     op = pg.evaluate("getComputedStyle(document.querySelector('.pillar')).opacity")
     check("reduced motion: content fully visible", op == "1", op)
+    check("reduced motion: hero slideshow starts paused", pg.locator("[data-hero-pause]").get_attribute("aria-pressed") == "true")
     ctx.close()
 
     # --- No JavaScript: content visible, preloader absent ---
@@ -140,6 +149,7 @@ with sync_playwright() as p:
     pg = ctx.new_page(); pg.goto(BASE); pg.wait_for_timeout(500)
     check("no-JS: preloader not displayed", pg.evaluate("1") if False else not pg.locator(".preloader").is_visible())
     check("no-JS: hero title visible", pg.locator("#hero-title").is_visible())
+    check("no-JS: only the first hero photo shows", pg.locator(".hero__slide").first.is_visible() and not pg.locator(".hero__slide").nth(1).is_visible())
     pg.screenshot(path=str(OUT / "no-js.png"), full_page=False)
     ctx.close()
     b.close()

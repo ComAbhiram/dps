@@ -132,7 +132,7 @@ with sync_playwright() as p:
     check("page does not scroll behind the open menu (1024px)", pg.evaluate("scrollY") < 2)
     pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
     pg.mouse.wheel(0, 500); pg.wait_for_timeout(900)
-    check("page scrolls after the menu closes", pg.evaluate("scrollY") > 300)
+    check("page scrolls after the menu closes", pg.evaluate("scrollY") > 300, pg.evaluate("`y ${scrollY} ${document.documentElement.className} ${document.elementFromPoint(900,600)?.className}`"))
     ctx.close()
 
     # ---------- 7. Native where it must be ----------

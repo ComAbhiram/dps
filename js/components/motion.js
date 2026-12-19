@@ -69,7 +69,7 @@ export function initMotion(introDelayPromise) {
       .fromTo(qa('.hero .doodle--squiggle, .hero__swirl, .hero__sparks, .hero__plane', hero), { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1, stagger: 0.12, ease: 'power2.inOut' }, '-=0.5')
       // The lede stays visible from first paint: it is the LCP element.
       .from(q('.hero__actions', hero), { y: 18, opacity: 0, duration: 0.9 }, '<')
-      .from(qa('.hero__questions li', hero), { y: 14, opacity: 0, stagger: 0.22, duration: 0.7 }, '-=0.6');
+      .from(qa('.hero__questions.is-active li', hero), { y: 14, opacity: 0, stagger: 0.22, duration: 0.7 }, '-=0.6');
     tl.progress(0); // set start states before the preloader lifts
     Promise.resolve(introDelayPromise).then(() => tl.play());
 
@@ -80,12 +80,15 @@ export function initMotion(introDelayPromise) {
   if (pillars.length) {
     const from = [[-36, -36], [36, -36], [-36, 36], [36, 36]];
     gsap.from(pillars, {
-      x: (i) => from[i % 4][0],
-      y: (i) => from[i % 4][1],
+      x: (i) => from[i % 4][0] * 2,
+      y: (i) => from[i % 4][1] * 2,
+      rotation: (i) => [-10, 8, 9, -7][i % 4],
+      scale: 0.6,
       opacity: 0,
-      duration: 1,
-      ease: 'expo.out',
-      stagger: 0.08,
+      duration: 0.9,
+      ease: 'back.out(1.6)',
+      stagger: 0.1,
+      clearProps: 'transform,opacity', // hand the cards back to the CSS hover states
       scrollTrigger: { trigger: '.pillars', start: 'top 80%', once: true },
     });
   }
@@ -147,13 +150,48 @@ export function initMotion(introDelayPromise) {
   // Gallery: tiles are dealt into the mosaic
   const tiles = qa('.gallery__item');
   if (tiles.length) {
+    // like photographs tossed onto a table, each landing at its own small angle
     gsap.from(tiles, {
-      scale: 0.88,
+      y: 70,
+      rotation: () => gsap.utils.random(-12, 12),
+      scale: 0.8,
       opacity: 0,
-      duration: 0.9,
-      ease: 'expo.out',
-      stagger: { each: 0.07, from: 'start' },
+      duration: 0.8,
+      ease: 'back.out(1.5)',
+      stagger: { each: 0.08, from: 'start' },
+      clearProps: 'transform,opacity',
       scrollTrigger: { trigger: '.gallery__grid', start: 'top 80%', once: true },
+    });
+  }
+
+  // Handwritten notes write themselves in; the sparks beside headings pop and draw
+  qa('.note').forEach((note) => {
+    gsap.fromTo(note, { clipPath: 'inset(0% 100% 0% 0%)' }, {
+      clipPath: 'inset(0% 0% 0% 0%)',
+      duration: 0.9,
+      ease: 'power2.inOut',
+      clearProps: 'clipPath',
+      scrollTrigger: { trigger: note, start: 'top 88%', once: true },
+    });
+  });
+  qa('.section-title .doodle--sparks, .our-school__sparks').forEach((spark) => {
+    gsap.timeline({ scrollTrigger: { trigger: spark, start: 'top 85%', once: true } })
+      .fromTo(spark, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.6, ease: 'power2.out' })
+      .from(spark, { scale: 0.3, rotation: -40, transformOrigin: '0% 100%', duration: 0.6, ease: 'back.out(2.5)', clearProps: 'transform' }, '<');
+  });
+
+  // News and event cards drop in one after another
+  const cards = qa('.news-card, .event-card');
+  if (cards.length) {
+    gsap.from(cards, {
+      y: 50,
+      rotation: (i) => (i % 2 ? 3 : -3),
+      opacity: 0,
+      duration: 0.8,
+      ease: 'back.out(1.4)',
+      stagger: 0.12,
+      clearProps: 'transform,opacity',
+      scrollTrigger: { trigger: '.news', start: 'top 80%', once: true },
     });
   }
 

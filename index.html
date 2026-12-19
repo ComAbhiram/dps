@@ -87,6 +87,8 @@
     <symbol id="m-orbit" viewBox="0 0 48 48"><circle cx="24" cy="24" r="9"/><ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(-24 24 24)"/><circle cx="41" cy="16" r="2.6" class="m-fill"/></symbol>
     <symbol id="m-waves" viewBox="0 0 48 48"><path d="M4 16c5-5 10-5 15 0s10 5 15 0 10-5 10-5M4 26c5-5 10-5 15 0s10 5 15 0 10-5 10-5M4 36c5-5 10-5 15 0s10 5 15 0 10-5 10-5"/></symbol>
     <symbol id="m-star" viewBox="0 0 48 48"><path d="m24 5 5.6 12.4 13.4 1.5-10 9.1 2.8 13.3L24 34.5l-11.8 6.8L15 28l-10-9.1 13.4-1.5Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7Z"/></symbol>
     <symbol id="d-sparks" viewBox="0 0 40 40"><path pathLength="1" d="M5 24l9 5M12 7l5 12M30 4l-6 14"/></symbol>
     <symbol id="d-squiggle" viewBox="0 0 300 24"><path pathLength="1" d="M3 16C40 6 80 5 118 10s70 9 104 3 50-9 75-6"/></symbol>
     <symbol id="d-plane" viewBox="0 0 64 56"><path pathLength="1" d="M4 26 60 4 46 52 30 34Zm26 8L60 4M30 34l-4 16 12-10"/></symbol>
@@ -95,7 +97,7 @@
   </svg>
 
   <!-- ============ 01 Header ============ -->
-  <header class="site-header" data-header>
+  <header class="site-header site-header--overlay" data-header>
     <div class="utility-bar">
       <div class="container utility-bar__inner">
         <p class="utility-bar__place"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Al Wukair, Qatar</p>
@@ -167,18 +169,34 @@
     <!-- SCF: hero_visible, hero_heading_line_1/2, hero_text, hero_cta_primary, hero_cta_secondary, hero_image_desktop (1500x1100), hero_image_mobile (820x980), hero_questions (repeater) -->
     <section class="hero" id="top" data-section="hero" aria-labelledby="hero-title">
       <!-- SCF: hero_image (desktop + mobile), hero_questions (repeater) -->
-      <div class="hero__media">
-        <picture>
-          <source media="(max-width: 1023.98px)" srcset="assets/images/photos/hero-curious-mobile.webp" width="820" height="980">
-          <img src="assets/images/photos/hero-curious-desktop.webp" width="1500" height="1100" alt="Children in school uniform gather around a classmate reading a newspaper, one looking up with a question." fetchpriority="high" decoding="async">
-        </picture>
-        <ul class="hero__questions" role="list" aria-label="Questions children ask">
-          <li>Why is the sea salty?</li>
-          <li>How do stars stay up?</li>
-          <li>Can I build a robot?</li>
-        </ul>
-        <svg class="doodle doodle--plane hero__plane" aria-hidden="true" focusable="false"><use href="#d-plane"/></svg>
-        <svg class="doodle doodle--trail hero__trail" aria-hidden="true" focusable="false"><use href="#d-trail"/></svg>
+      <!-- SCF: hero_slides (repeater: image desktop + mobile, alt, three questions) -->
+      <div class="hero__media swiper" data-hero-slider aria-roledescription="carousel" aria-label="Moments at Millennium">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide hero__slide" role="group" aria-roledescription="slide" aria-label="1 of 4">
+            <picture>
+              <source media="(max-width: 1023.98px)" srcset="assets/images/photos/hero-curious-mobile.webp" width="820" height="980">
+              <img src="assets/images/photos/hero-curious-desktop.webp" width="1500" height="1100" alt="Children in school uniform gather around a classmate reading a newspaper, one looking up with a question." fetchpriority="high" decoding="async">
+            </picture>
+          </div>
+          <div class="swiper-slide hero__slide" role="group" aria-roledescription="slide" aria-label="2 of 4">
+            <picture>
+              <source media="(max-width: 1023.98px)" srcset="assets/images/photos/hero-science-mobile.webp" width="820" height="980">
+              <img src="assets/images/photos/hero-science-desktop.webp" width="1500" height="1100" alt="A young girl in a lab coat and safety goggles watches a science experiment bubble." loading="lazy" decoding="async">
+            </picture>
+          </div>
+          <div class="swiper-slide hero__slide" role="group" aria-roledescription="slide" aria-label="3 of 4">
+            <picture>
+              <source media="(max-width: 1023.98px)" srcset="assets/images/photos/hero-move-mobile.webp" width="820" height="980">
+              <img src="assets/images/photos/hero-move-desktop.webp" width="1500" height="1100" alt="A boy kicks a football on a grass pitch while two teammates watch." loading="lazy" decoding="async">
+            </picture>
+          </div>
+          <div class="swiper-slide hero__slide" role="group" aria-roledescription="slide" aria-label="4 of 4">
+            <picture>
+              <source media="(max-width: 1023.98px)" srcset="assets/images/photos/hero-imagine-mobile.webp" width="820" height="980">
+              <img src="assets/images/photos/hero-imagine-desktop.webp" width="1500" height="1100" alt="A child paints with watercolours beside an open sketchbook." loading="lazy" decoding="async">
+            </picture>
+          </div>
+        </div>
       </div>
       <div class="container hero__grid">
         <div class="hero__copy">
@@ -198,6 +216,34 @@
             <a class="hero__link" href="#our-school">Discover Our School<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </div>
           <svg class="doodle doodle--swirl hero__swirl" aria-hidden="true" focusable="false"><use href="#d-swirl"/></svg>
+        </div>
+        <div class="hero__notes">
+          <ul class="hero__questions is-active" role="list" aria-label="Questions children ask" data-hero-notes="0">
+            <li>Why is the sea salty?</li>
+            <li>How do stars stay up?</li>
+            <li>Can I build a robot?</li>
+          </ul>
+          <ul class="hero__questions" role="list" aria-label="Questions children ask" data-hero-notes="1" aria-hidden="true">
+            <li>What makes it fizz?</li>
+            <li>Where does the smoke go?</li>
+            <li>Can we try it again?</li>
+          </ul>
+          <ul class="hero__questions" role="list" aria-label="Questions children ask" data-hero-notes="2" aria-hidden="true">
+            <li>How far can I kick it?</li>
+            <li>Why does the ball curve?</li>
+            <li>Can we play one more game?</li>
+          </ul>
+          <ul class="hero__questions" role="list" aria-label="Questions children ask" data-hero-notes="3" aria-hidden="true">
+            <li>What colour is happy?</li>
+            <li>Can I paint the wind?</li>
+            <li>What if trees were blue?</li>
+          </ul>
+          <svg class="doodle doodle--plane hero__plane" aria-hidden="true" focusable="false"><use href="#d-plane"/></svg>
+          <svg class="doodle doodle--trail hero__trail" aria-hidden="true" focusable="false"><use href="#d-trail"/></svg>
+          <div class="hero__controls" data-hero-controls hidden>
+            <div class="hero__dots" data-hero-dots></div>
+            <button type="button" class="hero__pause" data-hero-pause aria-pressed="false"><svg class="icon icon--pause" aria-hidden="true"><use href="#i-pause"/></svg><svg class="icon icon--play" aria-hidden="true"><use href="#i-play"/></svg><span class="visually-hidden">Pause slideshow</span></button>
+          </div>
         </div>
       </div>
     </section>

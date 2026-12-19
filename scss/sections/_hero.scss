@@ -5,34 +5,64 @@
 .hero {
   position: relative;
   overflow: clip;
+  margin-top: calc(var(--masthead-h) * -1); // runs under the transparent masthead
   background: var(--c-indigo-700);
   color: #fff;
 
   // ---------- Photograph ----------
   &__media {
     position: relative;
-    aspect-ratio: 4 / 3.3;
+    aspect-ratio: 4 / 4.3; // taller on phones: the masthead sits over its top
+    overflow: hidden;
 
+    .swiper-wrapper { height: 100%; }
     picture,
     img { width: 100%; height: 100%; }
     img { object-fit: cover; object-position: 50% 30%; }
 
-    @include up($bp-lg) {
+    // without JavaScript only the first photograph shows
+    &:not(.swiper-initialized) .hero__slide:not(:first-child) { display: none; }
+
+    // shade under the transparent masthead so its links stay readable on any photo
+    &::after {
+      content: "";
       position: absolute;
-      inset: 0 0 0 34%;
-      aspect-ratio: auto;
+      z-index: 2;
+      inset: 0 0 auto;
+      height: calc(var(--masthead-h) * 2.2);
+      background: linear-gradient(rgb(13 8 72 / 0.62), rgb(13 8 72 / 0));
+      pointer-events: none;
+    }
+
+    // .swiper (loaded later) also sets position, so match its weight
+    @include up($bp-lg) {
+      &,
+      &.swiper {
+        position: absolute;
+        inset: 0 0 0 34%;
+        aspect-ratio: auto;
+      }
     }
   }
 
   // ---------- Copy panel ----------
-  &__grid {
-    position: relative;
-    z-index: 2;
+  &__slide {
+    overflow: hidden;
 
+    // a slow push-in on the photograph that is showing
+    @media (prefers-reduced-motion: no-preference) {
+      img { transform: scale(1.08); transition: transform 7s linear; }
+      &.swiper-slide-active img { transform: scale(1); }
+    }
+  }
+
+  &__grid {
     @include up($bp-lg) {
+      position: relative;
+      z-index: 2;
       display: grid;
       grid-template-columns: minmax(0, 33rem) 1fr;
-      min-height: clamp(36rem, calc(100svh - var(--utility-h) - var(--masthead-h)), 46rem);
+      min-height: clamp(40rem, calc(100svh - var(--utility-h)), 52rem);
     }
   }
 
@@ -55,7 +85,7 @@
     }
 
     @include up($bp-lg) {
-      padding-block: 4rem;
+      padding-block: calc(var(--masthead-h) + 3rem) 4rem;
       padding-right: clamp(1.5rem, 3vw, 3rem);
 
       &::before { inset: 0 0 0 -100vw; border-radius: 0; margin-top: 0; }
@@ -174,7 +204,31 @@
     @include down($bp-lg) { display: none; }
   }
 
-  // ---------- Children's questions and the paper plane, on the photograph ----------
+  // ---------- Children's questions, one set per slide, in the open space beside the panel ----------
+  &__notes {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    left: 0;
+    right: 0;
+    aspect-ratio: 4 / 4.3; // taller on phones: the masthead sits over its top
+    pointer-events: none;
+
+    @include up($bp-lg) {
+      position: relative;
+      aspect-ratio: auto;
+    }
+  }
+
+  &__questions {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.4s var(--ease-out);
+
+    &.is-active { opacity: 1; }
+  }
+
   &__questions li {
     position: absolute;
     padding: 0.35rem 0.85rem 0.45rem;
@@ -188,21 +242,82 @@
     border-radius: 10px;
     box-shadow: 0 10px 22px -10px rgb(0 0 0 / 0.35);
 
-    &:nth-child(1) { left: 18%; top: 16%; transform: rotate(-5deg); }
-    &:nth-child(2) { right: 4%; top: 44%; transform: rotate(4deg); color: var(--c-green-700); }
-    &:nth-child(3) { left: 30%; bottom: 10%; transform: rotate(-2deg); color: var(--c-red-600); }
+    &:nth-child(1) { left: 14%; top: 26%; rotate: -5deg; }
+    &:nth-child(2) { right: 6%; top: 50%; rotate: 4deg; color: var(--c-green-700); }
+    &:nth-child(3) { left: 22%; bottom: 18%; rotate: -2deg; color: var(--c-red-600); }
 
     @include down($bp-lg) {
-      &:nth-child(1) { left: 4%; top: 8%; }
-      &:nth-child(2) { right: 3%; top: 38%; }
+      &:nth-child(1) { left: 4%; top: auto; bottom: 30%; }
+      &:nth-child(2) { right: 4%; top: auto; bottom: 13%; }
       &:nth-child(3) { display: none; }
     }
   }
 
+  // each question pops in like a sticky note when its photograph arrives
+  @media (prefers-reduced-motion: no-preference) {
+    &__questions li {
+      scale: 0.6;
+      transition: scale 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    &__questions.is-active li { scale: 1; }
+    &__questions.is-active li:nth-child(2) { transition-delay: 0.15s; }
+    &__questions.is-active li:nth-child(3) { transition-delay: 0.3s; }
+  }
+
+  // ---------- Slide controls ----------
+  &__controls {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    pointer-events: auto;
+
+    &[hidden] { display: none; }
+
+    @include up($bp-lg) { left: auto; right: 0; bottom: 2rem; }
+  }
+
+  &__dots {
+    display: flex;
+    gap: 0.4rem;
+
+    button {
+      width: 0.75rem;
+      height: 0.75rem;
+      padding: 0;
+      border: 2px solid #fff;
+      border-radius: 999px;
+      background: rgb(255 255 255 / 0.3);
+      transition: width var(--dur) var(--ease-out), background-color var(--dur);
+
+      &[aria-current="true"] { width: 2rem; background: var(--c-sun); border-color: var(--c-sun); }
+    }
+  }
+
+  &__pause {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--c-indigo-700);
+    box-shadow: 0 6px 16px -8px rgb(0 0 0 / 0.5);
+
+    .icon { width: 1.1rem; height: 1.1rem; grid-area: 1 / 1; }
+    .icon--play { display: none; }
+    &[aria-pressed="true"] .icon--pause { display: none; }
+    &[aria-pressed="true"] .icon--play { display: block; }
+  }
+
   &__plane {
     position: absolute;
-    top: 7%;
-    right: 22%;
+    top: calc(var(--masthead-h) + 6%);
+    right: 14%;
     width: clamp(2.5rem, 4vw, 3.75rem);
     height: auto;
     aspect-ratio: 64 / 56;
@@ -213,8 +328,8 @@
 
   &__trail {
     position: absolute;
-    top: 12%;
-    right: calc(22% + clamp(2.5rem, 4vw, 3.75rem));
+    top: calc(var(--masthead-h) + 10%);
+    right: calc(14% + clamp(2.5rem, 4vw, 3.75rem));
     width: clamp(6rem, 10vw, 9rem);
     height: auto;
     aspect-ratio: 160 / 90;
@@ -227,3 +342,13 @@
 }
 
 .hero-note { margin-top: 1rem; }
+
+// the paper plane drifts, as if it has just been thrown
+@media (prefers-reduced-motion: no-preference) {
+  .hero__plane { animation: plane-drift 5s ease-in-out infinite; }
+}
+
+@keyframes plane-drift {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 6px -8px; }
+}
