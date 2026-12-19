@@ -1,0 +1,15 @@
+{
+  "name": "dps-millennium-homepage",
+  "private": true,
+  "version": "0.1.0",
+  "description": "DPS Millennium International School homepage (HTML phase)",
+  "scripts": {
+    "build:css": "sass scss/main.scss css/main.css --style=compressed --no-source-map",
+    "watch:css": "sass scss/main.scss css/main.css --watch"
+  },
+  "devDependencies": {
+    "gsap": "^3.15.1",
+    "sass": "^2.2.0",
+    "swiper": "^14.5.0"
+  }
+}

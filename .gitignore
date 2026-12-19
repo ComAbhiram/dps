@@ -1,0 +1,16 @@
+# Claude–Astra collaboration runtime state (never commit)
+/.collaboration/runs/
+/.collaboration/state.env
+/.collaboration/usage.tsv
+/.collaboration/worktrees/
+/.collaboration/fallback.env
+/.collaboration/queue/fallback.log
+/.collaboration/queue/running/
+/.collaboration/queue/loop.*
+/.collaboration/prompts/*
+!/.collaboration/prompts/_rules.md
+
+# Build and local tooling
+node_modules/
+/qa/shots/
+/scrollcraft/
