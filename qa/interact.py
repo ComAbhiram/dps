@@ -69,7 +69,7 @@ with sync_playwright() as p:
     pg.screenshot(path=str(OUT / "experience-move.png"))
 
     # --- FAQ accordion: one open at a time, hash link opens item ---
-    pg.locator('a[href="#faq-fees"]').first.click(); pg.wait_for_timeout(500)
+    pg.locator('a[href="#faq-fees"]').first.click(); pg.wait_for_timeout(1800)  # let the smooth glide finish: it moves focus to the target when it lands
     check("essentials link opens matching FAQ", pg.locator("#faq-a4").is_visible())
     pg.locator('[aria-controls="faq-a1"]').click()
     check("accordion keeps one item open", pg.locator("#faq-a1").is_visible() and not pg.locator("#faq-a4").is_visible())
