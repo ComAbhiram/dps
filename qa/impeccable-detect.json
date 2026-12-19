@@ -27,7 +27,7 @@
     "category": "quality",
     "file": "D:\\iss\\DPS\\index.html",
     "line": 0,
-    "snippet": "<section> \"our-school\": children flush against bg on all sides (no inset)"
+    "snippet": "<section> \"hero\": children flush against bg on all sides (no inset)"
   },
   {
     "antipattern": "cramped-padding",
@@ -77,6 +77,16 @@
     "category": "quality",
     "file": "D:\\iss\\DPS\\index.html",
     "line": 0,
+    "snippet": "<section> \"learning\": children flush against bg on all sides (no inset)"
+  },
+  {
+    "antipattern": "cramped-padding",
+    "name": "Cramped padding",
+    "description": "Text is too close to the edge of its container. Two shapes: (1) an element with its own text where the space between the rendered text and the border box is too small for the font size, and (2) a wrapper whose children's text lands flush against a visible boundary (border, outline, or non-transparent background) with nothing to inset it. Add at least 8px (ideally 12–16px) of space inside bordered, outlined, or colored containers.",
+    "severity": "warning",
+    "category": "quality",
+    "file": "D:\\iss\\DPS\\index.html",
+    "line": 0,
     "snippet": "<section> \"experience\": children flush against bg on all sides (no inset)"
   },
   {
@@ -108,15 +118,5 @@
     "file": "D:\\iss\\DPS\\index.html",
     "line": 0,
     "snippet": "<div> \"accordion\": children flush against border-top on top (no inset)"
-  },
-  {
-    "antipattern": "cream-palette",
-    "name": "Cream / beige palette",
-    "description": "A warm cream or beige page background has become the default \"tasteful\" AI surface, reached for by reflex. Choose a background that comes from a deliberate palette, not the safe warm off-white.",
-    "severity": "warning",
-    "category": "slop",
-    "file": "D:\\iss\\DPS\\index.html",
-    "line": 0,
-    "snippet": "cream/beige page background rgb(251, 248, 240)"
   }
 ]

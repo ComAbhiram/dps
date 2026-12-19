@@ -63,20 +63,16 @@ export function initMotion(introDelayPromise) {
   const hero = q('.hero');
   if (hero) {
     const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out', duration: 1.1 } });
-    tl.from(q('.hero__blob', hero), { scale: 0.82, rotate: -8, transformOrigin: '50% 50%', duration: 1.4 })
-      .fromTo(q('.hero__photo', hero), { clipPath: 'circle(34% at 52% 50%)' }, { clipPath: 'circle(75% at 52% 50%)', duration: 1.3, clearProps: 'clipPath' }, '<0.05')
-      .from(q('.hero__little', hero), { y: 24, opacity: 0, duration: 0.9 }, '<0.1')
+    tl.fromTo(q('.hero__media', hero), { clipPath: 'inset(0% 0% 0% 100%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut', clearProps: 'clipPath' })
+      .from(q('.hero__little', hero), { y: 24, opacity: 0, duration: 0.9 }, '<0.3')
       .from(q('.hero__big', hero), { y: 40, opacity: 0 }, '<0.15')
+      .fromTo(qa('.hero .doodle--squiggle, .hero__swirl, .hero__sparks, .hero__plane', hero), { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1, stagger: 0.12, ease: 'power2.inOut' }, '-=0.5')
       // The lede stays visible from first paint: it is the LCP element.
-      .from(q('.hero__actions', hero), { y: 18, opacity: 0, duration: 0.9 }, '<0.2')
-      .from(qa('.hero__frame', hero), { scale: 0.5, opacity: 0, stagger: 0.12, ease: 'back.out(1.7)', duration: 0.8 }, '-=1')
-      .from(qa('.hero__questions li', hero), { y: 14, opacity: 0, stagger: 0.22, duration: 0.7 }, '-=0.5')
-      .from(qa('.hero__star', hero), { scale: 0, rotate: -120, transformOrigin: '50% 50%', stagger: 0.1, ease: 'back.out(2)', duration: 0.7 }, '<0.1');
+      .from(q('.hero__actions', hero), { y: 18, opacity: 0, duration: 0.9 }, '<')
+      .from(qa('.hero__questions li', hero), { y: 14, opacity: 0, stagger: 0.22, duration: 0.7 }, '-=0.6');
     tl.progress(0); // set start states before the preloader lifts
     Promise.resolve(introDelayPromise).then(() => tl.play());
 
-    gsap.to(q('.hero__blob', hero), { yPercent: 8, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
-    gsap.to(qa('.hero__frame', hero), { yPercent: -18, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
   }
 
   // Our School: the four values assemble into the emblem's shield

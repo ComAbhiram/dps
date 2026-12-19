@@ -18,8 +18,8 @@
   <link rel="apple-touch-icon" href="assets/images/brand/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/gabarito-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/hanken-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" as="image" href="assets/images/photos/hero-curious-desktop.webp" media="(min-width: 768px)" fetchpriority="high">
-  <link rel="preload" as="image" href="assets/images/photos/hero-curious-mobile.webp" media="(max-width: 767.98px)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/images/photos/hero-curious-desktop.webp" media="(min-width: 1024px)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/images/photos/hero-curious-mobile.webp" media="(max-width: 1023.98px)" fetchpriority="high">
   <link rel="stylesheet" href="css/main.css">
   <script>
     /* Flags JS for progressive enhancement; enables the preloader only with JS and full motion. */
@@ -82,6 +82,11 @@
     <symbol id="m-orbit" viewBox="0 0 48 48"><circle cx="24" cy="24" r="9"/><ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(-24 24 24)"/><circle cx="41" cy="16" r="2.6" class="m-fill"/></symbol>
     <symbol id="m-waves" viewBox="0 0 48 48"><path d="M4 16c5-5 10-5 15 0s10 5 15 0 10-5 10-5M4 26c5-5 10-5 15 0s10 5 15 0 10-5 10-5M4 36c5-5 10-5 15 0s10 5 15 0 10-5 10-5"/></symbol>
     <symbol id="m-star" viewBox="0 0 48 48"><path d="m24 5 5.6 12.4 13.4 1.5-10 9.1 2.8 13.3L24 34.5l-11.8 6.8L15 28l-10-9.1 13.4-1.5Z"/></symbol>
+    <symbol id="d-sparks" viewBox="0 0 40 40"><path pathLength="1" d="M5 24l9 5M12 7l5 12M30 4l-6 14"/></symbol>
+    <symbol id="d-squiggle" viewBox="0 0 300 24"><path pathLength="1" d="M3 16C40 6 80 5 118 10s70 9 104 3 50-9 75-6"/></symbol>
+    <symbol id="d-plane" viewBox="0 0 64 56"><path pathLength="1" d="M4 26 60 4 46 52 30 34Zm26 8L60 4M30 34l-4 16 12-10"/></symbol>
+    <symbol id="d-trail" viewBox="0 0 160 90"><path d="M4 86c26-6 44-24 40-42S20 20 30 34s52 14 70-6 30-26 56-24"/></symbol>
+    <symbol id="d-swirl" viewBox="0 0 220 120"><path pathLength="1" d="M4 112c40-4 70-20 86-46s4-52-16-44-14 44 18 50 70-12 90-40 26-30 34-28"/></symbol>
   </svg>
 
   <!-- ============ 01 Header ============ -->
@@ -140,7 +145,7 @@
         </nav>
 
         <div class="masthead__actions">
-          <a class="btn btn--primary" href="#enquire">Enquire Now</a>
+          <a class="btn btn--sun" href="#enquire">Enquire Now</a>
           <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-menu-toggle>
             <svg class="icon icon--open" aria-hidden="true"><use href="#i-menu"/></svg>
             <svg class="icon icon--close" aria-hidden="true"><use href="#i-close"/></svg>
@@ -156,47 +161,42 @@
     <!-- ============ 02 Hero: The beginning of a million possibilities ============ -->
     <!-- SCF: hero_visible, hero_heading_line_1/2, hero_text, hero_cta_primary, hero_cta_secondary, hero_image_desktop (1500x1100), hero_image_mobile (820x980), hero_questions (repeater) -->
     <section class="hero" id="top" data-section="hero" aria-labelledby="hero-title">
+      <!-- SCF: hero_image (desktop + mobile), hero_questions (repeater) -->
+      <div class="hero__media">
+        <picture>
+          <source media="(max-width: 1023.98px)" srcset="assets/images/photos/hero-curious-mobile.webp" width="820" height="980">
+          <img src="assets/images/photos/hero-curious-desktop.webp" width="1500" height="1100" alt="Children in school uniform gather around a classmate reading a newspaper, one looking up with a question." fetchpriority="high" decoding="async">
+        </picture>
+        <ul class="hero__questions" role="list" aria-label="Questions children ask">
+          <li>Why is the sea salty?</li>
+          <li>How do stars stay up?</li>
+          <li>Can I build a robot?</li>
+        </ul>
+        <svg class="doodle doodle--plane hero__plane" aria-hidden="true" focusable="false"><use href="#d-plane"/></svg>
+        <svg class="doodle doodle--trail hero__trail" aria-hidden="true" focusable="false"><use href="#d-trail"/></svg>
+      </div>
       <div class="container hero__grid">
         <div class="hero__copy">
+          <svg class="hero__edge" viewBox="0 0 120 800" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 0h52c44 70 62 150 34 230-30 86-46 160-6 250s52 180 10 250c-14 24-34 46-60 70H0Z"/></svg>
+          <!-- SCF: hero_place, hero_title_small, hero_title_big, hero_text, hero_primary_cta, hero_secondary_cta -->
           <p class="hero__place"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Al Wukair, Qatar</p>
           <h1 class="hero__title" id="hero-title">
             <span class="hero__little">Little questions.</span>
-            <span class="hero__big">Big tomorrows.</span>
+            <span class="hero__big">Big tomorrows.<svg class="doodle doodle--squiggle" aria-hidden="true" focusable="false"><use href="#d-squiggle"/></svg></span>
           </h1>
+          <svg class="doodle doodle--sparks hero__sparks" aria-hidden="true" focusable="false"><use href="#d-sparks"/></svg>
           <div class="hero__text">
             <p>Every great future begins with a curious mind. At DPS Millennium International School, Al Wukair, we aspire to inspire children to think deeply, learn joyfully and grow into confident, compassionate individuals.</p>
           </div>
           <div class="hero__actions">
-            <a class="btn btn--primary btn--lg" href="#enquire">Enquire for Admission<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-            <a class="btn btn--text" href="#our-school">Discover Our School</a>
+            <a class="btn btn--sun btn--lg" href="#enquire">Enquire for Admission<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="hero__link" href="#our-school">Discover Our School<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </div>
-        </div>
-
-        <div class="hero__stage" aria-hidden="false">
-          <svg class="hero__blob" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><path d="M445 74c74 46 122 133 118 222-4 92-58 186-139 238-83 53-194 64-274 15C68 499 26 396 36 296 47 192 110 95 202 54c79-35 170-27 243 20Z"/></svg>
-          <figure class="hero__photo">
-            <picture>
-              <source media="(max-width: 767.98px)" srcset="assets/images/photos/hero-curious-mobile.webp" width="820" height="980">
-              <img src="assets/images/photos/hero-curious-desktop.webp" width="1500" height="1100" alt="Children in school uniform gather around a classmate reading a newspaper, one looking up with a question." fetchpriority="high" decoding="async">
-            </picture>
-          </figure>
-          <figure class="hero__frame hero__frame--science">
-            <img src="assets/images/photos/hero-science.webp" width="640" height="640" alt="A young girl in a lab coat and safety goggles watches a science experiment bubble." loading="lazy" decoding="async">
-          </figure>
-          <figure class="hero__frame hero__frame--paint">
-            <img src="assets/images/photos/hero-paint.webp" width="560" height="700" alt="A child's hand covered in bright blue paint." loading="lazy" decoding="async">
-          </figure>
-          <ul class="hero__questions" role="list" aria-label="Questions children ask">
-            <li>Why is the sea salty?</li>
-            <li>How do stars stay up?</li>
-            <li>Can I build a robot?</li>
-          </ul>
-          <svg class="hero__star hero__star--a" aria-hidden="true"><use href="#m-star"/></svg>
-          <svg class="hero__star hero__star--b" aria-hidden="true"><use href="#m-star"/></svg>
+          <svg class="doodle doodle--swirl hero__swirl" aria-hidden="true" focusable="false"><use href="#d-swirl"/></svg>
         </div>
       </div>
-      <p class="demo-note container">Illustrative photography. Replace with school-approved photographs before publication.</p>
     </section>
+    <p class="demo-note container hero-note">Illustrative photography. Replace with school-approved photographs before publication.</p>
 
     <!-- ============ 03 Our School ============ -->
     <!-- SCF: school_visible, school_note, school_heading, school_content (WYSIWYG), school_pillars (repeater: title, text, motif, colour), school_image, school_cta, group_strip_visible, group_strip_text -->
@@ -235,6 +235,7 @@
         </ul>
 
         <figure class="our-school__photo">
+          <svg class="doodle doodle--sparks our-school__sparks" aria-hidden="true" focusable="false"><use href="#d-sparks"/></svg>
           <img src="assets/images/photos/school-friends.webp" width="1100" height="1300" alt="A group of smiling schoolboys in blue uniforms pose together outdoors." loading="lazy" decoding="async">
         </figure>
 
@@ -252,7 +253,7 @@
         <header class="learning__head">
           <div>
             <p class="note">Every age has a new discovery.</p>
-            <h2 class="section-title" id="learning-title">A learning journey as unique as your child.</h2>
+            <h2 class="section-title" id="learning-title">A learning journey as unique as your child.<svg class="doodle doodle--sparks" aria-hidden="true" focusable="false"><use href="#d-sparks"/></svg></h2>
           </div>
           <div class="learning__intro">
             <div class="rich-text"><p>From those first moments of wonder to increasingly independent thinking, each stage of learning should build the confidence, knowledge and skills children need for their next step.</p></div>
@@ -335,7 +336,7 @@
       <div class="container">
         <header class="experience__head">
           <p class="note">Beyond the classroom.</p>
-          <h2 class="section-title" id="life-title">What will your child discover today?</h2>
+          <h2 class="section-title" id="life-title">What will your child discover today?<svg class="doodle doodle--sparks" aria-hidden="true" focusable="false"><use href="#d-sparks"/></svg></h2>
           <div class="rich-text"><p>Learning is not confined to the pages of a textbook. It lives in the questions children ask, the ideas they build, the teams they join and the friendships they form.</p></div>
         </header>
 
@@ -396,8 +397,8 @@
       <svg class="wave-edge" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 40c120-30 240-30 360 0s240 30 360 0 240-30 360 0 240 30 360 0V0H0Z"/></svg>
       <div class="container campus__grid">
         <header class="campus__head">
-          <p class="note">A place to belong.</p>
-          <h2 class="section-title" id="campus-title">See the spaces where potential grows.</h2>
+          <p class="note note--light">A place to belong.</p>
+          <h2 class="section-title" id="campus-title">See the spaces where potential grows.<svg class="doodle doodle--sparks" aria-hidden="true" focusable="false"><use href="#d-sparks"/></svg></h2>
           <div class="rich-text"><p>Choosing a school is about finding a place where your child feels comfortable, supported and ready to learn. Discover the environment, people and everyday experiences that shape life at Millennium.</p></div>
         </header>
 
@@ -417,8 +418,8 @@
             <li><a href="coming-soon.html?page=campus">Campus and Facilities<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
           </ul>
           <div class="campus__visit" id="campus-visit">
-            <a class="btn btn--primary" href="#enquire" data-contact-pref="visit">Request a Campus Visit<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-            <p class="demo-note">Visits are offered only once the school confirms availability. Photographs are illustrative, not the DPS Millennium campus.</p>
+            <a class="btn btn--sun" href="#enquire" data-contact-pref="visit">Request a Campus Visit<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <p class="demo-note demo-note--light">Visits are offered only once the school confirms availability. Photographs are illustrative, not the DPS Millennium campus.</p>
           </div>
         </div>
       </div>
@@ -429,7 +430,7 @@
     <section class="community" id="community" data-section="community" aria-labelledby="community-title">
       <div class="container">
         <header class="community__head">
-          <h2 class="section-title" id="community-title">More than a school. A community in the making.</h2>
+          <h2 class="section-title" id="community-title">More than a school. A community in the making.<svg class="doodle doodle--sparks" aria-hidden="true" focusable="false"><use href="#d-sparks"/></svg></h2>
           <div class="rich-text"><p>Education is a shared journey. We look forward to celebrating discovery, creativity, achievement and the connections between students, educators and families.</p></div>
         </header>
 
@@ -521,8 +522,8 @@
     <section class="admissions" id="admissions" data-section="admissions" aria-labelledby="admissions-title">
       <div class="container admissions__grid">
         <div class="admissions__story">
-          <p class="note note--light">Let's begin your child's story.</p>
-          <h2 class="section-title" id="admissions-title">The next big step starts with a conversation.</h2>
+          <p class="note">Let's begin your child's story.</p>
+          <h2 class="section-title" id="admissions-title">The next big step starts with a conversation.<svg class="doodle doodle--sparks" aria-hidden="true" focusable="false"><use href="#d-sparks"/></svg></h2>
           <div class="rich-text"><p>Whether you are exploring schools for the first time or planning a new beginning in Qatar, we would love to hear from you. Connect with our admissions team to learn more about the school, entry requirements and your child's next step.</p></div>
 
           <figure class="admissions__photo"><img src="assets/images/photos/admissions-family.webp" width="1000" height="1100" alt="A mother and her young daughter laugh together on a sofa." loading="lazy" decoding="async"></figure>
@@ -664,7 +665,7 @@
               <div class="accordion__panel" id="faq-a6" hidden><div class="rich-text"><p>Campus visits will be offered once the school is ready to welcome families. Choose "Campus visit" in the form to be told first.</p></div></div>
             </div>
           </div>
-          <p class="demo-note demo-note--light">Answers will reflect confirmed school information before publishing.</p>
+          <p class="demo-note">Answers will reflect confirmed school information before publishing.</p>
         </div>
       </div>
     </section>
@@ -703,7 +704,7 @@
         <div class="site-footer__contact">
           <h2 class="site-footer__heading">Admissions contact</h2>
           <p>Address, directions, admissions email, phone and office hours will appear here once approved by the school.</p>
-          <a class="btn btn--gold" href="#enquire">Enquire Now<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn--sun" href="#enquire">Enquire Now<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           <!-- Social links: add only verified school accounts. -->
         </div>
       </div>
@@ -719,7 +720,7 @@
 
   <!-- Mobile sticky admissions CTA -->
   <div class="mobile-cta" data-mobile-cta>
-    <a class="btn btn--primary btn--block" href="#enquire">Enquire for Admission</a>
+    <a class="btn btn--sun btn--block" href="#enquire">Enquire for Admission</a>
   </div>
 
   <script>window.SmoothScrollOptions = { respectReducedMotion: true };</script>

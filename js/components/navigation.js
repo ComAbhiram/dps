@@ -10,10 +10,20 @@ export function initNavigation() {
   const menuToggle = document.querySelector('[data-menu-toggle]');
   if (!header || !nav) return;
 
-  // Scrolled state for the masthead shadow
-  const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+  // Scrolled state for the masthead shadow; the header hides while scrolling down and
+  // returns on any scroll up. It stays put while a menu is open or focus is inside it.
+  let lastY = window.scrollY;
+  const onScroll = () => {
+    const y = window.scrollY;
+    header.classList.toggle('is-scrolled', y > 8);
+    const busy = root.classList.contains('menu-open') || header.querySelector(':focus-visible') || nav.querySelector('.is-open');
+    if (y < header.offsetHeight || busy || y < lastY - 4) header.classList.remove('is-hidden');
+    else if (y > lastY + 4) header.classList.add('is-hidden');
+    if (Math.abs(y - lastY) > 4) lastY = y;
+  };
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
+  header.addEventListener('focusin', () => header.classList.remove('is-hidden'));
 
   // Dropdowns
   const items = [...nav.querySelectorAll('.has-sub')];

@@ -267,3 +267,24 @@ html::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); 
 
   .rich-text { margin-bottom: 0.5rem; }
 }
+
+// Hand-drawn doodles (sprite symbols d-*): strokes in the current colour
+.doodle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+  flex: none;
+}
+
+.section-title .doodle--sparks {
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  margin-left: 0.12em;
+  vertical-align: top;
+  color: var(--sparks-colour, var(--c-gold-500));
+  stroke-width: 3.5;
+}

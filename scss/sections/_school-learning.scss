@@ -3,7 +3,8 @@
 // ================= Our School (gold quadrant: the open book) =================
 .our-school {
   padding: var(--space-section) 0;
-  background: var(--c-gold-50);
+  background: var(--c-ivory);
+  overflow-x: clip;
 
   &__grid {
     display: grid;
@@ -40,13 +41,14 @@
       position: relative;
     }
 
-    // offset green ring echoing the emblem's ring
+    // coral cut-paper shape behind the photograph
     &::before {
       content: "";
       position: absolute;
-      inset: -14px 14px 14px -14px;
-      border: 3px solid var(--c-green-700);
-      border-radius: 999px 999px var(--radius-lg) var(--radius-lg);
+      inset: 7% -7% -5% -9%;
+      background: var(--c-coral);
+      border-radius: 46% 54% 38% 62% / 52% 44% 56% 48%;
+      transform: rotate(-4deg);
     }
 
     @include down($bp-lg) { justify-self: center; max-width: 24rem; }
@@ -141,7 +143,7 @@
 // ================= Learning journey (signature: the ascending path) =================
 .learning {
   padding: var(--space-section) 0 calc(var(--space-section) * 0.8);
-  background: linear-gradient(180deg, var(--c-indigo-50) 0%, var(--c-ivory) 100%);
+  background: var(--c-indigo-100);
   overflow: clip;
 
   &__head {
@@ -347,4 +349,15 @@
     &__photo { max-width: 12rem; }
     &__body { margin-top: -1.5rem; }
   }
+}
+
+.our-school__sparks {
+  position: absolute;
+  z-index: 1;
+  top: -1.5rem;
+  left: -2.25rem;
+  width: 3.5rem;
+  height: 3.5rem;
+  color: var(--c-gold-500);
+  stroke-width: 3.5;
 }

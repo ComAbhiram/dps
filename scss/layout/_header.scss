@@ -6,6 +6,10 @@ $nav-bp: 1180px;
   position: sticky;
   top: calc(var(--utility-h) * -1); // utility bar scrolls away, masthead stays
   z-index: 100;
+  transition: transform 0.35s var(--ease-out);
+
+  // Hidden while reading down the page, back as soon as the visitor scrolls up
+  &.is-hidden { transform: translateY(-100%); }
 }
 
 .utility-bar {
@@ -40,12 +44,12 @@ $nav-bp: 1180px;
 }
 
 .masthead {
-  background: rgb(251 248 240 / 0.96);
+  background: rgb(255 255 255 / 0.97);
   border-bottom: 1px solid transparent;
   transition: box-shadow var(--dur) var(--ease-out), border-color var(--dur);
 
   @supports (backdrop-filter: blur(10px)) {
-    background: rgb(251 248 240 / 0.88);
+    background: rgb(255 255 255 / 0.9);
     backdrop-filter: saturate(1.4) blur(12px);
   }
 
@@ -196,6 +200,9 @@ $nav-bp: 1180px;
     .has-sub.is-open > &__sub { animation: drop-in 220ms var(--ease-out); }
 
     &__visit { min-height: 2.625rem; padding-block: 0.55rem; }
+
+    // The utility bar already offers Visit Us; the button returns when there is room
+    @include down(1440px) { &__visit { display: none; } }
   }
 
   @include up(1300px) {

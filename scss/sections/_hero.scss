@@ -1,19 +1,81 @@
 @use "../abstracts" as *;
 
+// Hero: an indigo panel with a hand-cut edge holds the promise; the photograph runs
+// full-bleed behind it to the right. Children's questions and doodles sit on the photo.
 .hero {
-  padding: clamp(2rem, 1rem + 4vw, 4.5rem) 0 clamp(3rem, 2rem + 4vw, 6rem);
+  position: relative;
   overflow: clip;
-  background: var(--c-ivory);
+  background: var(--c-indigo-700);
+  color: #fff;
 
-  &__grid {
-    display: grid;
-    gap: clamp(2.5rem, 2rem + 3vw, 4rem);
-    align-items: center;
+  // ---------- Photograph ----------
+  &__media {
+    position: relative;
+    aspect-ratio: 4 / 3.3;
 
-    @include up($bp-lg) { grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); }
+    picture,
+    img { width: 100%; height: 100%; }
+    img { object-fit: cover; object-position: 50% 30%; }
+
+    @include up($bp-lg) {
+      position: absolute;
+      inset: 0 0 0 34%;
+      aspect-ratio: auto;
+    }
   }
 
-  &__copy { position: relative; z-index: 2; }
+  // ---------- Copy panel ----------
+  &__grid {
+    position: relative;
+    z-index: 2;
+
+    @include up($bp-lg) {
+      display: grid;
+      grid-template-columns: minmax(0, 33rem) 1fr;
+      min-height: clamp(36rem, calc(100svh - var(--utility-h) - var(--masthead-h)), 46rem);
+    }
+  }
+
+  &__copy {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: 2.75rem 3.5rem;
+
+    // the panel colour runs to the viewport edge on the left
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0 calc(var(--gutter) * -1);
+      background: var(--c-indigo-700);
+      border-radius: 2rem 2rem 0 0;
+      margin-top: -2rem;
+    }
+
+    @include up($bp-lg) {
+      padding-block: 4rem;
+      padding-right: clamp(1.5rem, 3vw, 3rem);
+
+      &::before { inset: 0 0 0 -100vw; border-radius: 0; margin-top: 0; }
+    }
+  }
+
+  &__edge {
+    display: none;
+
+    @include up($bp-lg) {
+      display: block;
+      position: absolute;
+      z-index: -1;
+      top: 0;
+      left: 100%;
+      width: clamp(4rem, 7vw, 7.5rem);
+      height: 100%;
+      fill: var(--c-indigo-700);
+    }
+  }
 
   &__place {
     display: inline-flex;
@@ -22,7 +84,7 @@
     margin-bottom: 1.25rem;
     font-weight: 700;
     font-size: 0.9rem;
-    color: var(--c-green-700);
+    color: var(--c-sun);
 
     .icon { width: 1.05rem; height: 1.05rem; }
   }
@@ -30,135 +92,138 @@
   // The concept in type: the question is small, the future is big.
   &__title {
     font-family: var(--f-display);
+    font-weight: 800;
     letter-spacing: -0.03em;
-    line-height: 0.92;
-    margin-bottom: clamp(1.25rem, 1rem + 1vw, 2rem);
+    line-height: 0.95;
+    margin-bottom: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
   }
 
   &__little,
   &__big { display: block; }
 
   &__little {
-    font-size: clamp(1.5rem, 1.15rem + 1.6vw, 2.5rem);
-    font-weight: 700;
-    color: var(--c-ink-soft);
-    letter-spacing: -0.015em;
-    margin-bottom: 0.35em;
+    font-size: clamp(2.25rem, 1.6rem + 2.6vw, 4rem);
+    color: #fff;
   }
 
   &__big {
-    font-size: clamp(3.25rem, 1.6rem + 6.4vw, 6rem);
-    font-weight: 800;
-    color: var(--c-indigo-700);
-    max-width: 8ch;
+    position: relative;
+    width: fit-content;
+    font-size: clamp(2.75rem, 1.8rem + 3.6vw, 5rem);
+    color: var(--c-sun);
+
+    .doodle--squiggle {
+      position: absolute;
+      left: 0;
+      bottom: -0.32em;
+      width: 100%;
+      height: 0.3em;
+      color: var(--c-sun);
+      stroke-width: 6;
+    }
+  }
+
+  &__sparks {
+    position: absolute;
+    top: clamp(1.5rem, 4vw, 3.5rem);
+    right: clamp(0.5rem, 3vw, 2rem);
+    width: 3rem;
+    height: 3rem;
+    color: var(--c-sun);
   }
 
   &__text {
-    max-width: 50ch;
+    max-width: 44ch;
     font-size: var(--fs-lead);
-    color: var(--c-ink-soft);
+    color: rgb(255 255 255 / 0.86);
   }
 
   &__actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 1rem 1.5rem;
+    gap: 1rem 1.75rem;
     margin-top: 2rem;
   }
 
-  // ---------- Stage: layered composition (blob, photo, frames, notes) ----------
-  &__stage {
-    position: relative;
-    width: min(100%, 38rem);
-    margin-inline: auto;
-    aspect-ratio: 1 / 1.02;
+  &__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-weight: 700;
+    color: #fff;
+    text-decoration: none;
+    border-bottom: 2px solid rgb(255 255 255 / 0.35);
+    padding-block: 0.25rem;
+    transition: border-color var(--dur-fast);
+
+    .icon { width: 1.1rem; height: 1.1rem; transform: rotate(90deg); }
+    &:hover { border-color: var(--c-sun); }
   }
 
-  &__blob {
+  &__swirl {
     position: absolute;
-    inset: 2% 0 0 6%;
-    width: 94%;
-    height: 98%;
-    fill: var(--c-indigo-700);
+    left: -1rem;
+    bottom: 0.75rem;
+    width: clamp(9rem, 14vw, 13rem);
+    height: auto;
+    aspect-ratio: 220 / 120;
+    color: var(--c-sun);
+    opacity: 0.9;
+
+    @include down($bp-lg) { display: none; }
   }
 
-  &__photo {
+  // ---------- Children's questions and the paper plane, on the photograph ----------
+  &__questions li {
     position: absolute;
-    inset: 8% 6% 10% 12%;
-    overflow: hidden;
-    border-radius: 48% 52% 44% 56% / 52% 42% 58% 48%;
-    box-shadow: var(--shadow-lg);
-    background: var(--c-indigo-200);
+    padding: 0.35rem 0.85rem 0.45rem;
+    background: #fff;
+    color: var(--c-indigo-700);
+    font-family: var(--f-note);
+    font-size: clamp(1.1rem, 0.95rem + 0.6vw, 1.55rem);
+    font-weight: 600;
+    line-height: 1.1;
+    white-space: nowrap;
+    border-radius: 10px;
+    box-shadow: 0 10px 22px -10px rgb(0 0 0 / 0.35);
 
-    img,
-    picture { width: 100%; height: 100%; }
-    img { object-fit: cover; object-position: 50% 35%; }
-  }
+    &:nth-child(1) { left: 18%; top: 16%; transform: rotate(-5deg); }
+    &:nth-child(2) { right: 4%; top: 44%; transform: rotate(4deg); color: var(--c-green-700); }
+    &:nth-child(3) { left: 30%; bottom: 10%; transform: rotate(-2deg); color: var(--c-red-600); }
 
-  &__frame {
-    position: absolute;
-    overflow: hidden;
-    background: var(--c-paper);
-    box-shadow: var(--shadow);
-
-    img { width: 100%; height: 100%; object-fit: cover; }
-
-    &--science {
-      left: 0;
-      bottom: 4%;
-      width: 31%;
-      aspect-ratio: 1;
-      border-radius: 50%;
-      border: 6px solid var(--c-gold-500);
-    }
-
-    &--paint {
-      right: 0;
-      top: 0;
-      width: 24%;
-      aspect-ratio: 4 / 5;
-      border-radius: 18px;
-      border: 6px solid var(--c-paper);
-      transform: rotate(6deg);
+    @include down($bp-lg) {
+      &:nth-child(1) { left: 4%; top: 8%; }
+      &:nth-child(2) { right: 3%; top: 38%; }
+      &:nth-child(3) { display: none; }
     }
   }
 
-  &__questions {
-    li {
-      position: absolute;
-      padding: 0.35rem 0.8rem 0.45rem;
-      background: var(--c-paper);
-      color: var(--c-indigo-700);
-      font-family: var(--f-note);
-      font-size: clamp(1.15rem, 1rem + 0.6vw, 1.5rem);
-      font-weight: 600;
-      line-height: 1.1;
-      white-space: nowrap;
-      border-radius: 10px;
-      box-shadow: 0 6px 16px -6px rgb(13 8 72 / 0.35);
-    }
-
-    li:nth-child(1) { left: 2%; top: 14%; transform: rotate(-5deg); }
-    li:nth-child(2) { right: 0; top: 46%; transform: rotate(4deg); color: var(--c-green-700); }
-    li:nth-child(3) { left: 36%; bottom: 0; transform: rotate(-2deg); color: var(--c-red-600); }
-  }
-
-  &__star {
+  &__plane {
     position: absolute;
-    width: 2.25rem;
-    height: 2.25rem;
-    fill: var(--c-gold-500);
-    stroke: none;
-
-    &--a { top: 4%; left: 36%; }
-    &--b { bottom: 18%; right: 4%; width: 1.5rem; height: 1.5rem; fill: var(--c-red-500); }
+    top: 7%;
+    right: 22%;
+    width: clamp(2.5rem, 4vw, 3.75rem);
+    height: auto;
+    aspect-ratio: 64 / 56;
+    color: var(--c-sun);
+    stroke-width: 3.5;
+    transform: rotate(-12deg);
   }
 
-  .demo-note { margin-top: 2.5rem; }
+  &__trail {
+    position: absolute;
+    top: 12%;
+    right: calc(22% + clamp(2.5rem, 4vw, 3.75rem));
+    width: clamp(6rem, 10vw, 9rem);
+    height: auto;
+    aspect-ratio: 160 / 90;
+    color: #fff;
+    stroke-width: 2.5;
+    stroke-dasharray: 3 9;
 
-  @include down($bp-sm) {
-    &__questions li:nth-child(2) { right: -2%; }
-    &__frame--paint { width: 26%; }
+    @include down($bp-lg) { display: none; }
   }
 }
+
+.hero-note { margin-top: 1rem; }

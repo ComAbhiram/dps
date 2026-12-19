@@ -12,7 +12,8 @@
   min-height: 2.875rem;
   padding: 0.7rem 1.35rem;
   border: 2px solid transparent;
-  border-radius: 999px;
+  border-radius: 10px;
+  white-space: nowrap;
   background: var(--btn-bg);
   color: var(--btn-fg);
   font-family: var(--f-body);
@@ -37,6 +38,12 @@
   &--secondary {
     --btn-bg: var(--c-indigo-700);
     --btn-bg-hover: var(--c-indigo-950);
+  }
+
+  &--sun {
+    --btn-bg: var(--c-sun);
+    --btn-fg: var(--c-indigo-950);
+    --btn-bg-hover: var(--c-sun-hover);
   }
 
   &--gold {
@@ -179,9 +186,9 @@
 
 // ---------- Accordion (one item open at a time; Doc 01, Section 8) ----------
 .accordion {
-  border-top: 1px solid rgb(255 255 255 / 0.22);
+  border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
 
-  &__item { border-bottom: 1px solid rgb(255 255 255 / 0.22); }
+  &__item { border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
 
   &__heading button {
     display: flex;
@@ -198,16 +205,16 @@
     font-weight: 700;
     line-height: 1.3;
 
-    .icon { width: 1.4rem; height: 1.4rem; color: var(--c-gold-300); transition: transform var(--dur) var(--ease-out); }
+    .icon { width: 1.4rem; height: 1.4rem; color: var(--acc-accent, var(--c-gold-300)); transition: transform var(--dur) var(--ease-out); }
 
     &[aria-expanded="true"] .icon { transform: rotate(45deg); }
-    &:hover { color: var(--c-gold-300); }
+    &:hover { color: var(--acc-accent, var(--c-gold-300)); }
   }
 
   &__panel {
     padding-bottom: 1.25rem;
 
-    .rich-text { color: rgb(255 255 255 / 0.82); font-size: 1rem; }
+    .rich-text { color: color-mix(in srgb, currentColor 84%, transparent); font-size: 1rem; }
 
     &:not([hidden]) { animation: panel-in var(--dur) var(--ease-out); }
   }

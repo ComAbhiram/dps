@@ -286,18 +286,15 @@
 // ================= Admissions (navy quadrant: the starfield) =================
 .admissions {
   padding: var(--space-section) 0;
-  background: var(--c-indigo-900);
-  color: #fff;
+  background: var(--c-sun);
+  color: var(--c-ink);
   overflow: clip;
-  background-image:
-    radial-gradient(circle at 12% 18%, rgb(242 201 76 / 0.9) 0 2px, transparent 3px),
-    radial-gradient(circle at 78% 9%, rgb(255 255 255 / 0.8) 0 1.5px, transparent 2.5px),
-    radial-gradient(circle at 92% 46%, rgb(242 201 76 / 0.8) 0 2px, transparent 3px),
-    radial-gradient(circle at 44% 64%, rgb(255 255 255 / 0.6) 0 1.5px, transparent 2.5px),
-    radial-gradient(circle at 6% 82%, rgb(255 255 255 / 0.7) 0 1.5px, transparent 2.5px);
+  --sparks-colour: var(--c-indigo-700);
+  --acc-accent: var(--c-indigo-700);
 
-  .section-title { color: #fff; }
-  .rich-text { color: rgb(255 255 255 / 0.82); }
+  .section-title { color: var(--c-indigo-950); }
+  .rich-text { color: rgb(22 18 63 / 0.84); }
+  .note { --note-colour: var(--c-indigo-700); }
 
   &__grid {
     display: grid;
@@ -333,7 +330,7 @@
       content: "";
       position: absolute;
       inset: -12px -12px 12px 12px;
-      border: 3px solid var(--c-gold-500);
+      border: 3px solid var(--c-indigo-700);
       border-radius: 56% 44% 48% 52% / 46% 54% 46% 54%;
     }
   }
@@ -356,13 +353,13 @@
     width: 2.25rem;
     height: 2.25rem;
     border-radius: 50%;
-    background: var(--c-gold-500);
-    color: var(--c-ink);
+    background: var(--c-indigo-700);
+    color: #fff;
     font-family: var(--f-display);
     font-weight: 800;
   }
 
-  &__note { margin-top: 1rem; font-size: 0.875rem; color: rgb(255 255 255 / 0.72); }
+  &__note { margin-top: 1rem; font-size: 0.875rem; color: rgb(22 18 63 / 0.78); }
 }
 
 .enquiry {
@@ -375,7 +372,7 @@
     background: var(--c-ivory);
     color: var(--c-ink);
     border-radius: var(--radius-lg);
-    box-shadow: 0 28px 60px -28px rgb(0 0 0 / 0.55);
+    box-shadow: 0 28px 60px -30px rgb(13 8 72 / 0.45);
   }
 
   &__title { font-family: var(--f-display); font-size: 1.6rem; font-weight: 800; letter-spacing: -0.015em; }
@@ -409,13 +406,14 @@
       display: block;
       padding: 0.85rem 1rem;
       border-radius: 10px;
-      background: rgb(255 255 255 / 0.07);
-      border: 1px solid rgb(255 255 255 / 0.16);
+      background: rgb(255 255 255 / 0.6);
+      border: 1px solid rgb(13 8 72 / 0.14);
+      color: var(--c-indigo-950);
       font-weight: 700;
       text-decoration: none;
       transition: background-color var(--dur-fast), border-color var(--dur-fast);
 
-      &:hover { background: rgb(242 201 76 / 0.16); border-color: var(--c-gold-300); }
+      &:hover { background: #fff; border-color: var(--c-indigo-700); }
     }
   }
 }

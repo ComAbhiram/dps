@@ -119,6 +119,9 @@
   }
 
   &__word {
+    position: relative;
+    isolation: isolate;
+    width: fit-content;
     font-family: var(--f-display);
     font-size: clamp(3rem, 2rem + 4.2vw, 5.75rem);
     font-weight: 800;
@@ -126,6 +129,17 @@
     letter-spacing: -0.035em;
     color: var(--accent);
     transition: color 0.7s;
+
+    // highlighter swash, like a brush stroke under the word
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 48% -0.22em 2% -0.18em;
+      background: color-mix(in srgb, var(--accent) 24%, transparent);
+      border-radius: 0.55em 0.18em 0.7em 0.14em;
+      transform: rotate(-2deg);
+    }
   }
 
   &__photo {
@@ -173,19 +187,24 @@
 // ================= Campus and care (blue quadrant: the waves) =================
 .campus {
   padding: calc(var(--space-section) * 0.8) 0 var(--space-section);
-  background: var(--c-blue-100);
+  background: var(--c-green-800);
+  color: #fff;
+  --sparks-colour: var(--c-sun);
+
+  .section-title { color: #fff; }
+  .rich-text { color: rgb(255 255 255 / 0.86); }
 
   .wave-edge {
     position: absolute;
     left: 0;
-    bottom: 100%;
+    bottom: calc(100% - 1px);
     width: 100%;
     height: clamp(30px, 4vw, 70px);
-    fill: var(--c-blue-100);
+    fill: var(--c-green-800);
     transform: scaleY(-1);
   }
 
-  .note { --note-colour: var(--c-blue-700); }
+  .note { --note-colour: var(--c-sun); }
 
   &__grid {
     display: grid;
@@ -240,7 +259,7 @@
     border-radius: 8px;
     font-weight: 700;
     font-size: 0.875rem;
-    color: var(--c-blue-700);
+    color: var(--c-green-800);
   }
 
   @include hover {
@@ -268,12 +287,12 @@
     font-family: var(--f-display);
     font-size: 1.125rem;
     font-weight: 700;
-    color: var(--c-blue-700);
+    color: var(--c-sun);
     margin-bottom: 0.5rem;
   }
 
   &__links {
-    border-top: 2px solid var(--c-blue-700);
+    border-top: 2px solid var(--c-sun);
 
     a {
       display: flex;
@@ -281,16 +300,16 @@
       justify-content: space-between;
       gap: 1rem;
       padding: 1rem 0;
-      border-bottom: 1px solid rgb(23 55 168 / 0.22);
+      border-bottom: 1px solid rgb(255 255 255 / 0.22);
       font-family: var(--f-display);
       font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem);
       font-weight: 700;
       text-decoration: none;
-      color: var(--c-ink);
+      color: #fff;
 
-      .icon { color: var(--c-blue-700); transition: transform var(--dur) var(--ease-out); }
+      .icon { color: var(--c-sun); transition: transform var(--dur) var(--ease-out); }
 
-      &:hover { color: var(--c-blue-700); }
+      &:hover { color: var(--c-sun); }
       &:hover .icon { transform: translateX(6px); }
     }
   }

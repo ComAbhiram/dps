@@ -21,7 +21,10 @@ npm run build:css                                 # after any SCSS change (sass,
 
 ## Design system
 
-- Palette sampled from the logo: indigo `#1A0097`, green `#17800B`, gold `#D9A000`, red, blue; ivory `#FBF8F0` page; ink `#16123F`. Tokens live in `scss/base/_tokens.scss`.
+- Palette sampled from the logo: indigo `#1A0097`, green `#17800B`, gold `#D9A000`, red, blue; plus sun yellow `#FFD02B` and coral `#F2705E` as campaign accents. Page background is pure white (`#FFFFFF`, changed from ivory on owner request, 2026-12-19); ink `#16123F`. Tokens live in `scss/base/_tokens.scss`.
+- Section bands (owner reference, 2026-12-19): indigo hero panel with a hand-cut edge over a full-bleed photo, white Our School with a coral shape, lavender Learning, the chapter colours in Experience, green Campus, white Community, sun-yellow Admissions, indigo footer.
+- Hand-drawn doodles (sprite symbols `d-sparks`, `d-squiggle`, `d-plane`, `d-trail`, `d-swirl`) add the playful layer; the hero ones draw in after the preloader.
+- Header: hides while scrolling down, returns on scroll up (stays while a menu is open or keyboard focus is inside). Buttons never wrap; the masthead Visit Us button appears from 1440px (the utility bar always has it).
 - The four emblem quadrants give the sections their personalities: gold book (Our School, Experience), red globe, blue waves (Campus), navy stars (Admissions).
 - Type: Gabarito (display), Hanken Grotesk (body), Caveat for the handwritten "notes". The notes replace eyebrow labels and carry the child's voice ("Why is the sea salty?").
 - Shapes: arches, circles and the shield, all taken from the emblem. No gradients across hues, no glows.
@@ -41,10 +44,10 @@ The Four Quadrants concept: the shield outline draws in, the four emblem quadran
 | Check | Result |
 |---|---|
 | `python qa/shoot.py` at 1440, 1280, 820, 390, 320 | No console errors, failed requests or horizontal overflow |
-| `python qa/interact.py` | 33/33: preloader frames and exit, session skip, keyboard dropdowns, Escape and focus return, stage expanders, chapter environment, FAQ hash links, form validation and the "not sent" demo message, lightbox keys and focus, skip link, mobile drawer, sticky CTA, reduced motion, no-JS |
+| `python qa/interact.py` | 36/36 (includes header hide and return): preloader frames and exit, session skip, keyboard dropdowns, Escape and focus return, stage expanders, chapter environment, FAQ hash links, form validation and the "not sent" demo message, lightbox keys and focus, skip link, mobile drawer, sticky CTA, reduced motion, no-JS |
 | `node tests/enquiry-validate.test.mjs` | 130 cases passed |
 | `node tests/capacity.test.mjs` | passed |
-| Impeccable detector | Remaining: `cream-palette` (ivory is pinned by the brief) and 11 `cramped-padding` false positives (full-bleed sections and the FAQ hairline) |
+| Impeccable detector | Remaining: 12 `cramped-padding` false positives (full-bleed sections and the FAQ hairline). The doodles go against Impeccable's ban on sketch SVG; they are kept on purpose because the owner's reference asks for them |
 | Unslop pass | Light slop. Fixed: radial colour washes in hero and admissions, the side-stripe chapter index (now a dot), red "Demo" pills (now quiet outline tags), a multi-hue gradient (now four stage segments), weight 900 headings |
 
 Lighthouse 12.8.2, mobile, simulated throttling, local `http.server` (no compression, no cache headers). Before = the same page with the preloader removed. Two to three runs each:

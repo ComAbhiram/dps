@@ -95,6 +95,15 @@ with sync_playwright() as p:
     check("Escape closes lightbox and restores focus", not pg.evaluate("document.querySelector('[data-lightbox]').open") and pg.evaluate("document.activeElement.classList.contains('gallery__open')"))
     check("scroll lock released", not pg.evaluate("document.documentElement.classList.contains('is-locked')"))
 
+    # --- Header hides on scroll down, returns on scroll up ---
+    pg.evaluate("document.activeElement.blur(); scrollTo(0, 0)"); pg.wait_for_timeout(300)
+    pg.mouse.move(700, 600); pg.mouse.wheel(0, 1600); pg.wait_for_timeout(700)
+    check("header hides when scrolling down", "is-hidden" in (pg.locator("[data-header]").get_attribute("class") or ""))
+    pg.mouse.wheel(0, -300); pg.wait_for_timeout(700)
+    check("header returns when scrolling up", "is-hidden" not in (pg.locator("[data-header]").get_attribute("class") or ""))
+    top = pg.evaluate("document.querySelector('.masthead').getBoundingClientRect().top")
+    check("masthead visible at top of viewport after scroll up", abs(top) < 2, top)
+
     # --- Keyboard: skip link and visible focus ---
     pg.goto("about:blank"); pg.goto(BASE); pg.wait_for_timeout(800)
     pg.keyboard.press("Tab")
