@@ -161,7 +161,9 @@
   }
   .gallery__head, .news__head { min-height: 3rem; align-items: start; gap: .5rem; }
   .gallery__head a, .news__head a { font-size: .85rem; }
-  .gallery__grid { gap: .6rem; grid-auto-rows: 9rem; }
+  .gallery__grid { gap: .6rem; }
+  // fixed rows only below desktop; on desktop the rows stretch (minmax 1fr above) so the gallery fills the news column's height
+  @media (max-width: 1023px) { .gallery__grid { grid-auto-rows: 9rem; } }
   .gallery__item:nth-child(n) .gallery__open { border-radius: 3px; }
   .news { border-left: 1px solid var(--c-line); padding-left: 2rem; }
   .news__layout { display: block; }
