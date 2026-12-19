@@ -1,0 +1,297 @@
+@use "../abstracts" as *;
+
+// ================= The Millennium experience: "A day at Millennium" =================
+// Colour environment follows the chapter in view (data-chapter on the section, set by JS).
+.experience {
+  --env: var(--c-red-100);
+  --accent: var(--c-red-600);
+  padding: var(--space-section) 0;
+  background: var(--env);
+  transition: background-color 0.7s var(--ease-in-out);
+
+  &[data-chapter="investigate"] { --env: var(--c-blue-100); --accent: var(--c-blue-700); }
+  &[data-chapter="move"] { --env: var(--c-green-100); --accent: var(--c-green-700); }
+  &[data-chapter="connect"] { --env: var(--c-gold-100); --accent: var(--c-gold-700); }
+
+  &__head {
+    max-width: 46rem;
+    margin-bottom: clamp(3rem, 2rem + 4vw, 5.5rem);
+
+    .rich-text { margin-top: 1.5rem; }
+  }
+
+  .note { --note-colour: var(--accent); transition: color 0.7s; }
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+
+  &__label {
+    font-family: var(--f-note);
+    font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+    transition: color 0.7s;
+  }
+
+  &__index { display: none; }
+
+  @include down($bp-lg) {
+    &__rail { display: contents; }
+    &__label { order: 0; }
+    &__chapters { order: 1; }
+    &__cta { order: 2; align-self: flex-start; }
+  }
+
+  @include up($bp-lg) {
+    display: grid;
+    grid-template-columns: minmax(14rem, 0.36fr) minmax(0, 1fr);
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+
+    &__rail {
+      position: sticky;
+      top: calc(var(--masthead-h) + 2.5rem);
+      align-self: start;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      padding-block: 1rem;
+    }
+
+    &__index {
+      display: grid;
+      gap: 0.25rem;
+
+      a {
+        display: block;
+        position: relative;
+        padding: 0.35rem 0 0.35rem 1.25rem;
+        font-family: var(--f-display);
+        font-size: clamp(1.5rem, 1.1rem + 1vw, 2.125rem);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        text-decoration: none;
+        color: rgb(22 18 63 / 0.62);
+        transition: color var(--dur) var(--ease-out);
+
+        &::before {
+          content: "";
+          position: absolute;
+          left: 0;
+          top: 50%;
+          width: 0.625rem;
+          height: 0.625rem;
+          margin-top: -0.3125rem;
+          border-radius: 50%;
+          background: var(--accent);
+          transform: scale(0);
+          transition: transform var(--dur) var(--ease-out);
+        }
+
+        &:hover { color: var(--c-ink); }
+
+        &[aria-current="step"] {
+          color: var(--accent);
+
+          &::before { transform: scale(1); }
+        }
+      }
+    }
+
+    &__cta { align-self: flex-start; }
+  }
+}
+
+.chapter {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1rem;
+  padding-block: 1rem clamp(3rem, 2rem + 5vw, 7rem);
+
+  &__text {
+    grid-column: 1 / -1;
+    max-width: 34rem;
+
+    .rich-text { margin-top: 0.75rem; }
+  }
+
+  &__word {
+    font-family: var(--f-display);
+    font-size: clamp(3rem, 2rem + 4.2vw, 5.75rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+    color: var(--accent);
+    transition: color 0.7s;
+  }
+
+  &__photo {
+    overflow: hidden;
+    box-shadow: var(--shadow);
+
+    img { width: 100%; height: 100%; object-fit: cover; }
+
+    &--main {
+      grid-column: 1 / span 7;
+      aspect-ratio: 9 / 10;
+      border-radius: 180px 180px var(--radius-lg) var(--radius-lg);
+    }
+
+    &--detail {
+      grid-column: 7 / -1;
+      grid-row: 2;
+      align-self: end;
+      margin-bottom: -2.5rem;
+      aspect-ratio: 9 / 6.5;
+      border-radius: var(--radius-lg);
+      border: 6px solid var(--c-paper);
+      position: relative;
+    }
+  }
+
+  &__photo--main { grid-row: 2; }
+
+  // alternate the anchor so four chapters never read as one template
+  &:nth-child(even) {
+    .chapter__photo--main { grid-column: 6 / -1; border-radius: var(--radius-lg) 180px var(--radius-lg) 180px; }
+    .chapter__photo--detail { grid-column: 1 / span 6; }
+    .chapter__text { justify-self: end; }
+  }
+
+  @include down($bp-md) {
+    .chapter__photo--main,
+    &:nth-child(even) .chapter__photo--main { grid-column: 1 / span 11; border-radius: 120px 120px var(--radius) var(--radius); }
+    .chapter__photo--detail,
+    &:nth-child(even) .chapter__photo--detail { grid-column: 5 / -1; margin-bottom: -1.5rem; border-radius: var(--radius); }
+    &:nth-child(even) .chapter__text { justify-self: start; }
+  }
+}
+
+// ================= Campus and care (blue quadrant: the waves) =================
+.campus {
+  padding: calc(var(--space-section) * 0.8) 0 var(--space-section);
+  background: var(--c-blue-100);
+
+  .wave-edge {
+    position: absolute;
+    left: 0;
+    bottom: 100%;
+    width: 100%;
+    height: clamp(30px, 4vw, 70px);
+    fill: var(--c-blue-100);
+    transform: scaleY(-1);
+  }
+
+  .note { --note-colour: var(--c-blue-700); }
+
+  &__grid {
+    display: grid;
+    gap: clamp(2.5rem, 2rem + 2vw, 4rem) clamp(2rem, 1rem + 4vw, 5rem);
+
+    @include up($bp-lg) {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      grid-template-areas: "head spaces" "conf spaces";
+      align-items: start;
+    }
+  }
+
+  &__head {
+    @include up($bp-lg) { grid-area: head; }
+
+    .rich-text { margin-top: 1.5rem; }
+  }
+
+  &__visit {
+    margin-top: 2rem;
+
+    .demo-note { margin-top: 0.75rem; }
+  }
+}
+
+.spaces {
+  @include up($bp-lg) { grid-area: spaces; }
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.75rem;
+
+  figure {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease-out);
+  }
+
+  figcaption {
+    position: absolute;
+    left: 0.75rem;
+    bottom: 0.75rem;
+    padding: 0.35rem 0.75rem;
+    background: var(--c-paper);
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.875rem;
+    color: var(--c-blue-700);
+  }
+
+  @include hover {
+    figure:hover img { transform: scale(1.04); }
+  }
+}
+
+.space {
+  &--a { grid-column: 1 / -1; aspect-ratio: 16 / 8; }
+  &--b { grid-column: 1 / span 3; grid-row: span 2; aspect-ratio: 3 / 4.2; }
+  &--c { grid-column: 4 / -1; aspect-ratio: 3 / 2; }
+  &--d { grid-column: 4 / -1; aspect-ratio: 3 / 2; }
+
+  @include up($bp-lg) {
+    &--b { aspect-ratio: auto; }
+    &--c,
+    &--d { aspect-ratio: 3 / 2.3; }
+  }
+}
+
+.confidence {
+  @include up($bp-lg) { grid-area: conf; }
+
+  &__title {
+    font-family: var(--f-display);
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--c-blue-700);
+    margin-bottom: 0.5rem;
+  }
+
+  &__links {
+    border-top: 2px solid var(--c-blue-700);
+
+    a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 0;
+      border-bottom: 1px solid rgb(23 55 168 / 0.22);
+      font-family: var(--f-display);
+      font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem);
+      font-weight: 700;
+      text-decoration: none;
+      color: var(--c-ink);
+
+      .icon { color: var(--c-blue-700); transition: transform var(--dur) var(--ease-out); }
+
+      &:hover { color: var(--c-blue-700); }
+      &:hover .icon { transform: translateX(6px); }
+    }
+  }
+}

@@ -1,0 +1,186 @@
+@use "../abstracts" as *;
+
+// ---------- Footer ----------
+.site-footer {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(5rem, 4rem + 4vw, 8rem) 0 2rem;
+  background: var(--c-green-800);
+  color: rgb(255 255 255 / 0.86);
+
+  &__path {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: clamp(80px, 10vw, 160px);
+    fill: none;
+    stroke: var(--c-gold-500);
+    stroke-width: 3;
+    stroke-dasharray: 2 10;
+    stroke-linecap: round;
+    opacity: 0.7;
+  }
+
+  &__signoff {
+    font-family: var(--f-display);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    color: #fff;
+    margin-bottom: clamp(2.5rem, 2rem + 3vw, 4.5rem);
+
+    span { display: block; }
+    span:first-child { font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.5rem); color: var(--c-gold-300); font-weight: 700; }
+    span:last-child { font-size: clamp(3rem, 1.8rem + 6vw, 6rem); }
+  }
+
+  &__grid {
+    display: grid;
+    gap: 2.5rem;
+    padding-bottom: 3rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.18);
+
+    @include up($bp-md) { grid-template-columns: 1fr 1fr; }
+    @include up($bp-lg) { grid-template-columns: 1.3fr 1fr 1fr; }
+  }
+
+  &__brand {
+    display: flex;
+    gap: 1.25rem;
+    align-items: flex-start;
+
+    img { width: 6.5rem; height: 6.5rem; flex: none; }
+  }
+
+  &__name { font-family: var(--f-display); font-size: 1.25rem; font-weight: 800; color: #fff; line-height: 1.2; margin-bottom: 0.25rem; }
+  &__motto { margin-top: 0.75rem; font-family: var(--f-note); font-size: 1.5rem; color: var(--c-gold-300); line-height: 1.1; }
+
+  &__heading {
+    font-family: var(--f-display);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 1rem;
+  }
+
+  &__nav ul {
+    columns: 2;
+    column-gap: 1.5rem;
+
+    li { margin-bottom: 0.5rem; break-inside: avoid; }
+    a { text-decoration: none; }
+    a:hover { color: var(--c-gold-300); text-decoration: underline; }
+  }
+
+  &__contact {
+    p { margin-bottom: 1.25rem; max-width: 36ch; }
+  }
+
+  &__legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1.5rem;
+    font-size: 0.875rem;
+
+    ul { display: flex; gap: 1.5rem; }
+    a:hover { color: var(--c-gold-300); }
+  }
+}
+
+// ---------- Mobile sticky admissions CTA ----------
+.mobile-cta {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 90;
+  padding: 0.75rem var(--gutter) calc(0.75rem + env(safe-area-inset-bottom));
+  background: rgb(251 248 240 / 0.94);
+  border-top: 1px solid var(--c-line);
+  transform: translateY(110%);
+  transition: transform var(--dur) var(--ease-out);
+
+  &.is-visible { transform: none; }
+
+  @include up($bp-md) { display: none; }
+}
+
+@include down($bp-md) {
+  .site-footer { padding-bottom: 6rem; }
+}
+
+// ---------- Preloader: "Four Quadrants" ----------
+// Exists visually only while html.is-preloading (set by the inline head script when JS runs
+// and reduced motion is off). Animates transform, opacity and stroke-dashoffset only.
+.preloader { display: none; }
+
+.is-preloading .preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: var(--c-ivory);
+  transition: opacity 0.7s var(--ease-in-out);
+
+  &__mark {
+    position: relative;
+    width: min(86vw, 360px);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    transition: transform 0.7s var(--ease-in-out);
+  }
+
+  &__shield {
+    width: 56%;
+    height: auto;
+    overflow: visible;
+    animation: pl-shield-out 0.45s var(--ease-in-out) 1.25s forwards;
+  }
+
+  &__logo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transform: scale(0.82);
+    animation: pl-logo-in 0.6s var(--ease-out) 1.1s forwards;
+  }
+
+  .pl-outline {
+    fill: none;
+    stroke: var(--c-indigo-700);
+    stroke-width: 4;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: pl-draw 0.75s var(--ease-in-out) forwards;
+  }
+
+  .pl-q {
+    transform: scale(0);
+    transform-box: fill-box;
+    animation: pl-quad 0.42s var(--ease-out) forwards;
+
+    &--1 { fill: var(--c-gold-500); transform-origin: right bottom; animation-delay: 0.45s; }
+    &--2 { fill: var(--c-red-500); transform-origin: left bottom; animation-delay: 0.6s; }
+    &--3 { fill: var(--c-blue-500); transform-origin: right top; animation-delay: 0.75s; }
+    &--4 { fill: var(--c-indigo-700); transform-origin: left top; animation-delay: 0.9s; }
+  }
+
+  &.is-leaving {
+    opacity: 0;
+
+    .preloader__mark { transform: translateY(-28px) scale(0.96); }
+  }
+}
+
+@keyframes pl-draw { to { stroke-dashoffset: 0; } }
+@keyframes pl-quad { to { transform: scale(1); } }
+@keyframes pl-logo-in { to { opacity: 1; transform: scale(1); } }
+@keyframes pl-shield-out { to { opacity: 0; transform: scale(0.9); } }

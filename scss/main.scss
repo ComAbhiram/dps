@@ -1,0 +1,11 @@
+// DPS Millennium International School: homepage styles.
+// Entry point; compiled to css/main.css with `npm run build:css`.
+@use "base/tokens";
+@use "base/base";
+@use "components/controls";
+@use "layout/header";
+@use "layout/chrome";
+@use "sections/hero";
+@use "sections/school-learning";
+@use "sections/experience-campus";
+@use "sections/community-admissions";

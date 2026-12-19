@@ -1,0 +1,85 @@
+// Design tokens. Palette sampled from the school emblem and refined for contrast:
+// logo indigo #1A0097, green #17800B, gold #D9A000, red #FF0000, blue #0000FF.
+
+:root {
+  // Indigo (lead brand colour, from the logo lettering and navy quadrant)
+  --c-indigo-950: #0d0848;
+  --c-indigo-900: #140c66;
+  --c-indigo-700: #1a0097;
+  --c-indigo-500: #3a2fd0;
+  --c-indigo-200: #cfcbf5;
+  --c-indigo-100: #ecebfd;
+  --c-indigo-50: #f5f4ff;
+
+  // Green (second anchor, from the ring)
+  --c-green-900: #083d15;
+  --c-green-800: #0b4d1b;
+  --c-green-700: #17680b;
+  --c-green-500: #2c9a1e;
+  --c-green-100: #e4f4dc;
+
+  // Gold (book quadrant): accent
+  --c-gold-700: #7a5900;
+  --c-gold-500: #d9a000;
+  --c-gold-300: #f2c94c;
+  --c-gold-100: #fff1c7;
+  --c-gold-50: #fff9e8;
+
+  // Red (globe quadrant): accent
+  --c-red-700: #b0180e;
+  --c-red-600: #c81e12;
+  --c-red-500: #e3261a;
+  --c-red-100: #fde4df;
+
+  // Blue (waves quadrant)
+  --c-blue-700: #1737a8;
+  --c-blue-500: #2350e6;
+  --c-blue-100: #dfe8ff;
+
+  // Neutrals, tinted towards indigo
+  --c-ivory: #fbf8f0;
+  --c-paper: #fffdf8;
+  --c-ink: #16123f;
+  --c-ink-soft: #46426e;
+  --c-line: #d9d5ea;
+
+  // Typography
+  --f-display: "Gabarito", "Trebuchet MS", system-ui, sans-serif;
+  --f-body: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-note: "Caveat", "Segoe Print", cursive;
+
+  --fs-body: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --fs-small: 0.875rem;
+  --fs-lead: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  --fs-h2: clamp(2.125rem, 1.5rem + 2.6vw, 3.75rem);
+  --fs-h3: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem);
+  --fs-note: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+
+  // Spacing
+  --space-section: clamp(4.5rem, 3rem + 6vw, 9rem);
+  --gutter: clamp(1.25rem, 0.8rem + 2vw, 2.5rem);
+  --container: 1320px;
+
+  // Shape and depth
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 28px;
+  --shadow-sm: 0 2px 6px rgb(20 12 102 / 0.08);
+  --shadow: 0 10px 30px -12px rgb(20 12 102 / 0.28);
+  --shadow-lg: 0 24px 60px -24px rgb(13 8 72 / 0.45);
+
+  // Motion
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 160ms;
+  --dur: 320ms;
+
+  // Header
+  --utility-h: 2.375rem;
+  --masthead-h: 4.75rem;
+
+  // Scrollbar (Doc 07, Section 7)
+  --scrollbar-track: var(--c-ivory);
+  --scrollbar-thumb: var(--c-indigo-700);
+  --scrollbar-thumb-hover: var(--c-indigo-950);
+}

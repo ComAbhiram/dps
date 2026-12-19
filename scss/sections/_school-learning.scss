@@ -1,0 +1,350 @@
+@use "../abstracts" as *;
+
+// ================= Our School (gold quadrant: the open book) =================
+.our-school {
+  padding: var(--space-section) 0;
+  background: var(--c-gold-50);
+
+  &__grid {
+    display: grid;
+    gap: clamp(2rem, 1.5rem + 2vw, 3.5rem) clamp(2rem, 1rem + 4vw, 5rem);
+
+    @include up($bp-lg) {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      grid-template-areas:
+        "copy photo"
+        "pillars photo"
+        "pillars group";
+      align-items: start;
+    }
+  }
+
+  &__copy {
+    @include up($bp-lg) { grid-area: copy; }
+
+    .rich-text { margin: 1.5rem 0 2rem; }
+  }
+
+  &__photo {
+    @include up($bp-lg) { grid-area: photo; }
+    position: relative;
+    max-width: 30rem;
+    width: 100%;
+    justify-self: end;
+
+    img {
+      width: 100%;
+      aspect-ratio: 11 / 13;
+      object-fit: cover;
+      border-radius: 999px 999px var(--radius-lg) var(--radius-lg);
+      position: relative;
+    }
+
+    // offset green ring echoing the emblem's ring
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -14px 14px 14px -14px;
+      border: 3px solid var(--c-green-700);
+      border-radius: 999px 999px var(--radius-lg) var(--radius-lg);
+    }
+
+    @include down($bp-lg) { justify-self: center; max-width: 24rem; }
+  }
+
+  .group-strip {
+    @include up($bp-lg) { grid-area: group; }
+    max-width: 30rem;
+    justify-self: end;
+    padding-top: 1.25rem;
+    border-top: 2px solid var(--c-gold-500);
+    font-size: 0.975rem;
+    color: var(--c-ink-soft);
+
+    strong { color: var(--c-ink); }
+
+    &__fine { margin-top: 0.5rem; font-size: 0.8125rem; font-style: italic; }
+
+    @include down($bp-lg) { justify-self: stretch; max-width: none; }
+  }
+}
+
+// The four values arranged as the emblem's shield: four quadrants, rounded to a point.
+.pillars {
+  @include up($bp-lg) { grid-area: pillars; }
+  display: grid;
+  gap: 6px;
+  max-width: 44rem;
+
+  @include up($bp-sm) { grid-template-columns: 1fr 1fr; }
+}
+
+.pillar {
+  --p-bg: var(--c-gold-500);
+  --p-fg: var(--c-ink);
+  position: relative;
+  padding: clamp(1.4rem, 1.1rem + 1vw, 2rem);
+  background: var(--p-bg);
+  color: var(--p-fg);
+  border-radius: 6px;
+  min-height: 12rem;
+  display: flex;
+  flex-direction: column;
+
+  &__motif {
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-bottom: auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.92;
+
+    .m-fill { fill: var(--c-gold-300); stroke: none; }
+  }
+
+  &__title {
+    margin-top: 1.5rem;
+    font-family: var(--f-display);
+    font-size: 1.3rem;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  &__text {
+    margin-top: 0.4rem;
+    font-size: 0.975rem;
+    line-height: 1.5;
+  }
+
+  &--gold { border-top-left-radius: var(--radius-lg); }
+  &--red { --p-bg: var(--c-red-600); --p-fg: #fff; border-top-right-radius: var(--radius-lg); }
+  &--blue { --p-bg: var(--c-blue-500); --p-fg: #fff; }
+  &--navy { --p-bg: var(--c-indigo-900); --p-fg: #fff; }
+
+  @include up($bp-sm) {
+    &--blue { border-bottom-left-radius: 46% 34%; padding-bottom: 3rem; }
+    &--navy { border-bottom-right-radius: 46% 34%; padding-bottom: 3rem; }
+    &--blue .pillar__title,
+    &--blue .pillar__text { padding-left: 0.5rem; }
+  }
+
+  @include down($bp-sm) {
+    &--red { border-top-right-radius: 6px; }
+    &--navy { border-radius: 6px 6px 40% 40% / 6px 6px 24% 24%; padding-bottom: 2.5rem; }
+  }
+}
+
+// ================= Learning journey (signature: the ascending path) =================
+.learning {
+  padding: var(--space-section) 0 calc(var(--space-section) * 0.8);
+  background: linear-gradient(180deg, var(--c-indigo-50) 0%, var(--c-ivory) 100%);
+  overflow: clip;
+
+  &__head {
+    display: grid;
+    gap: 1.5rem 4rem;
+    margin-bottom: clamp(3rem, 2rem + 4vw, 5rem);
+
+    @include up($bp-lg) {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      align-items: end;
+    }
+  }
+
+  &__intro .rich-text { margin-bottom: 1.5rem; }
+}
+
+.journey {
+  position: relative;
+
+  &__path {
+    display: none;
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  &__track { stroke: var(--c-indigo-200); stroke-width: 3; stroke-dasharray: 2 12; }
+  &__line { stroke: var(--c-gold-500); stroke-width: 6; }
+  &__dot { stroke: var(--c-paper); stroke-width: 4; }
+
+  &__stages {
+    position: relative;
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  // Desktop: ascending landscape, each stage a step higher than the last
+  @include up($bp-lg) {
+    &__path { display: block; }
+
+    &__stages {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(1rem, 0.5rem + 1.2vw, 2rem);
+      align-items: start;
+    }
+
+    .stage:nth-child(1) { margin-top: 14rem; }
+    .stage:nth-child(2) { margin-top: 9.5rem; }
+    .stage:nth-child(3) { margin-top: 5rem; }
+    .stage:nth-child(4) { margin-top: 0; }
+  }
+
+  // Mobile/tablet: a readable vertical journey with a rising line on the left
+  @include down($bp-lg) {
+    &__stages {
+      padding-left: 1.75rem;
+
+      &::before {
+        content: "";
+        position: absolute;
+        left: 0.45rem;
+        top: 1rem;
+        bottom: 1rem;
+        width: 4px;
+        border-radius: 4px;
+        background: linear-gradient(var(--c-gold-500) 0 25%, var(--c-green-500) 25% 50%, var(--c-blue-500) 50% 75%, var(--c-indigo-700) 75%);
+      }
+    }
+  }
+}
+
+.stage {
+  --stage: var(--c-gold-500);
+  --stage-ink: var(--c-gold-700);
+  --stage-soft: var(--c-gold-100);
+  position: relative;
+
+  &--primary { --stage: var(--c-green-500); --stage-ink: var(--c-green-700); --stage-soft: var(--c-green-100); }
+  &--middle { --stage: var(--c-blue-500); --stage-ink: var(--c-blue-700); --stage-soft: var(--c-blue-100); }
+  &--senior { --stage: var(--c-indigo-700); --stage-ink: var(--c-indigo-700); --stage-soft: var(--c-indigo-100); }
+
+  &__photo {
+    position: relative;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 8% -6% -4% 10%;
+      background: var(--stage);
+      border-radius: 999px 999px 40px 999px;
+      transform: rotate(4deg);
+    }
+
+    img {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 7 / 8;
+      object-fit: cover;
+      border-radius: 999px 999px 22px 22px;
+    }
+  }
+
+  &__body {
+    position: relative;
+    z-index: 2;
+    margin-top: -2.5rem;
+    margin-inline: 0.5rem;
+    padding: 1.4rem 1.3rem 1.25rem;
+    background: var(--c-paper);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  &__word {
+    font-family: var(--f-note);
+    font-size: 1.9rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--stage-ink);
+  }
+
+  &__name {
+    font-family: var(--f-display);
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    margin: 0.2rem 0 0.4rem;
+  }
+
+  &__summary { font-size: 0.975rem; color: var(--c-ink-soft); line-height: 1.5; }
+
+  &__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 1rem;
+    padding: 0.4rem 0;
+    border: 0;
+    background: none;
+    font-weight: 700;
+    font-size: 0.925rem;
+    color: var(--stage-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--stage);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+
+    .icon { transition: transform var(--dur) var(--ease-out); }
+    &[aria-expanded="true"] .icon { transform: rotate(45deg); }
+  }
+
+  &__more {
+    margin-top: 0.75rem;
+    padding-top: 0.9rem;
+    border-top: 1px dashed var(--c-line);
+
+    .rich-text { font-size: 0.95rem; }
+    &:not([hidden]) { animation: panel-in var(--dur) var(--ease-out); }
+  }
+
+  &__grades {
+    margin: 0.75rem 0;
+    padding: 0.4rem 0.65rem;
+    background: var(--stage-soft);
+    border-radius: 8px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--stage-ink);
+  }
+
+  @include down($bp-lg) {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, 34%) 1fr;
+    gap: 1rem;
+    align-items: start;
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: -1.75rem;
+      top: 1.6rem;
+      width: 1.1rem;
+      height: 1.1rem;
+      border-radius: 50%;
+      background: var(--stage);
+      border: 3px solid var(--c-ivory);
+    }
+
+    &__photo::before { inset: 6% -6% -4% 8%; }
+    &__body { margin: 0; }
+  }
+
+  @include down($bp-sm) {
+    grid-template-columns: 1fr;
+
+    &__photo { max-width: 12rem; }
+    &__body { margin-top: -1.5rem; }
+  }
+}

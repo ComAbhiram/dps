@@ -1,0 +1,270 @@
+@use "../abstracts" as *;
+
+$nav-bp: 1180px;
+
+.site-header {
+  position: sticky;
+  top: calc(var(--utility-h) * -1); // utility bar scrolls away, masthead stays
+  z-index: 100;
+}
+
+.utility-bar {
+  height: var(--utility-h);
+  background: var(--c-indigo-950);
+  color: rgb(255 255 255 / 0.88);
+  font-size: 0.8125rem;
+
+  &__inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  &__place {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+
+    .icon { color: var(--c-gold-300); width: 1rem; height: 1rem; }
+  }
+
+  &__links {
+    display: flex;
+    gap: 1.5rem;
+
+    a { text-decoration: none; font-weight: 600; }
+    a:hover { color: var(--c-gold-300); text-decoration: underline; }
+  }
+}
+
+.masthead {
+  background: rgb(251 248 240 / 0.96);
+  border-bottom: 1px solid transparent;
+  transition: box-shadow var(--dur) var(--ease-out), border-color var(--dur);
+
+  @supports (backdrop-filter: blur(10px)) {
+    background: rgb(251 248 240 / 0.88);
+    backdrop-filter: saturate(1.4) blur(12px);
+  }
+
+  .is-scrolled & {
+    border-color: var(--c-line);
+    box-shadow: 0 8px 24px -18px rgb(13 8 72 / 0.5);
+  }
+
+  &__inner {
+    height: var(--masthead-h);
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  &__actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    .btn { min-height: 2.625rem; padding-block: 0.55rem; }
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  text-decoration: none;
+  flex: none;
+
+  &__logo { width: 3.5rem; height: 3.5rem; }
+
+  &__name {
+    display: grid;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--c-ink-soft);
+
+    span {
+      font-family: var(--f-display);
+      font-size: 1.125rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--c-indigo-700);
+    }
+
+    @include down(380px) { display: none; }
+  }
+}
+
+.menu-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 2.875rem;
+  height: 2.875rem;
+  border: 1.5px solid var(--c-indigo-200);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--c-indigo-700);
+
+  .icon { width: 1.4rem; height: 1.4rem; grid-area: 1 / 1; }
+  .icon--close { display: none; }
+
+  &[aria-expanded="true"] .icon--open { display: none; }
+  &[aria-expanded="true"] .icon--close { display: block; }
+
+  @include up($nav-bp) { display: none; }
+}
+
+// ---------- Primary navigation ----------
+.primary-nav {
+  &__list { display: flex; }
+
+  &__link,
+  &__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border: 0;
+    background: none;
+    font-weight: 650;
+    font-size: 0.95rem;
+    text-decoration: none;
+    color: var(--c-ink);
+    white-space: nowrap;
+
+    &:hover,
+    &[aria-expanded="true"] { color: var(--c-indigo-700); }
+  }
+
+  &__toggle .icon { width: 1rem; height: 1rem; transition: transform var(--dur) var(--ease-out); }
+  &__toggle[aria-expanded="true"] .icon { transform: rotate(180deg); }
+
+  &__sub {
+    display: none;
+
+    a {
+      display: block;
+      text-decoration: none;
+      font-weight: 600;
+    }
+  }
+
+  .has-sub.is-open > &__sub { display: block; }
+
+  // Desktop
+  @include up($nav-bp) {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+
+    &__list { gap: 0.15rem; }
+
+    &__list > li { position: relative; }
+
+    &__link,
+    &__toggle {
+      padding: 0.6rem 0.65rem;
+      border-radius: 8px;
+    }
+
+    &__link:hover { background: var(--c-indigo-50); }
+
+    &__sub {
+      position: absolute;
+      top: calc(100% + 0.5rem);
+      left: 0;
+      min-width: 15rem;
+      padding: 0.5rem;
+      background: var(--c-paper);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--c-line);
+
+      a {
+        padding: 0.6rem 0.8rem;
+        border-radius: 8px;
+        font-size: 0.925rem;
+
+        &:hover { background: var(--c-gold-50); color: var(--c-indigo-700); }
+      }
+    }
+
+    .has-sub.is-open > &__sub { animation: drop-in 220ms var(--ease-out); }
+
+    &__visit { min-height: 2.625rem; padding-block: 0.55rem; }
+  }
+
+  @include up(1300px) {
+    &__link,
+    &__toggle { padding-inline: 0.8rem; }
+  }
+
+  // Mobile / tablet drawer
+  @include down($nav-bp) {
+    position: fixed;
+    inset: var(--drawer-top, var(--masthead-h)) 0 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1.5rem var(--gutter) 6rem;
+    background: var(--c-ivory);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out), visibility 0s linear var(--dur);
+
+    .menu-open & {
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+      transition-delay: 0s;
+    }
+
+    &__list {
+      flex-direction: column;
+
+      > li { border-bottom: 1px solid var(--c-line); }
+    }
+
+    &__link,
+    &__toggle {
+      width: 100%;
+      justify-content: space-between;
+      padding: 1rem 0;
+      font-family: var(--f-display);
+      font-size: 1.375rem;
+      font-weight: 700;
+    }
+
+    &__sub {
+      padding: 0 0 1rem 0.75rem;
+
+      a { padding: 0.55rem 0; color: var(--c-ink-soft); }
+    }
+
+    &__visit { align-self: flex-start; }
+  }
+}
+
+@keyframes drop-in {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+
+@include down($bp-sm) {
+  .masthead__actions .btn { padding-inline: 0.9rem; font-size: 0.875rem; white-space: nowrap; }
+  .brand__logo { width: 2.75rem; height: 2.75rem; }
+  .brand__name { font-size: 0.6875rem; }
+  .brand__name span { font-size: 0.975rem; }
+  .masthead__inner { gap: 0.6rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primary-nav,
+  .primary-nav__sub { transition: none !important; animation: none !important; transform: none !important; }
+}
