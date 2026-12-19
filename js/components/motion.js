@@ -16,6 +16,19 @@ export function initChapters() {
       else link.removeAttribute('aria-current');
     });
   };
+  if (document.body.classList.contains('home-reference')) {
+    // Four chapters share one row: selection follows the explicit anchor, not
+    // whichever simultaneous intersection happens to be reported last.
+    links.forEach((link) => link.addEventListener('click', () => setChapter(link.dataset.chapterLink)));
+    const fromHash = () => {
+      const match = links.find((link) => link.hash === window.location.hash);
+      if (match) setChapter(match.dataset.chapterLink);
+    };
+    setChapter('imagine');
+    fromHash();
+    window.addEventListener('hashchange', fromHash);
+    return;
+  }
   const io = new IntersectionObserver((entries) => {
     entries.forEach((entry) => entry.isIntersecting && setChapter(entry.target.dataset.chapter));
   }, { rootMargin: '-45% 0px -45% 0px' });
@@ -58,6 +71,30 @@ export function initMotion(introDelayPromise) {
   const q = (s, r = document) => r.querySelector(s);
   const qa = (s, r = document) => [...r.querySelectorAll(s)];
   const desktop = window.matchMedia('(min-width: 1024px)').matches;
+
+  // The reference layout is a compact prospectus: reveal each group gently without
+  // shifting its photo frames or keeping the reader inside a long scroll sequence.
+  if (document.body.classList.contains('home-reference')) {
+    Promise.resolve(introDelayPromise).then(() => {
+      gsap.from('.hero__title, .hero__actions', {
+        y: 18, opacity: 0, duration: 0.65, stagger: 0.1,
+        ease: 'power2.out', clearProps: 'transform,opacity',
+      });
+    });
+    qa('.pillars, .journey__stages, .day__chapters, .gallery__grid').forEach((group) => {
+      gsap.from([...group.children], {
+        y: 22, opacity: 0, duration: 0.65, stagger: 0.08,
+        ease: 'power2.out', clearProps: 'transform,opacity',
+        scrollTrigger: { trigger: group, start: 'top 90%', once: true },
+      });
+    });
+    let refreshTimer;
+    new ResizeObserver(() => {
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 200);
+    }).observe(document.body);
+    return;
+  }
 
   // Hero: layered entrance, then gentle depth on scroll
   const hero = q('.hero');

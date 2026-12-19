@@ -2,6 +2,12 @@
 
 Status as of 2026-12-19. Static HTML/CSS/JS homepage, ready for review and later SCF-based WordPress conversion. Beta: the page is `noindex, nofollow, noarchive`.
 
+## Current visual revision (owner reference, 2026-12-19)
+
+The owner's supplied full-page reference now guides the homepage presentation: white masthead, deep-purple hero, school image on the left with outlined value icons on the right, compact four-column learning cards, four school-life photo collages, green campus band, community gallery beside news, and yellow admissions with purple controls. All existing copy, sections, images, links, form fields and disclosure content are preserved. The only HTML changes are the `home-reference` body class and removal of the transparent-header modifier. Styling is in `scss/sections/_reference-home.scss`, imported last; it deliberately supersedes the earlier visual notes below. Motion uses a gentler reveal branch for this compact layout. Existing typography, logo, beta restrictions and form behavior remain.
+
+This visual revision is local for owner review; it is not automatically deployed. The owner can simply say **deploy** to invoke the saved workflow in `docs/DEPLOYMENT.md`.
+
 ## Run it
 
 ES modules do not load from `file://`. Serve the folder over HTTP:

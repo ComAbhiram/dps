@@ -11,6 +11,7 @@ Library: `D:\Claude-Engineering\Website-Engineering-System\` (index: `README.md`
 
 ## GitHub and deployment handoff
 - Read `docs/DEPLOYMENT.md` for the repository remote, SSH connection, exact deployment path and reusable command.
+- When the owner says "deploy", run the saved deployment workflow; they do not need to type the PowerShell command. Verify the intended changes, commit that snapshot, push it, run `powershell -NoProfile -File scripts/deploy.ps1`, and verify the live beta headers and page. Never include unrelated work from another session.
 - These settings apply to Claude, Codex and other AI sessions working in this folder. A user request to push or deploy explicitly authorizes that operation despite the default delegated-task restrictions below.
 - Never copy private keys, passwords or credential contents into this repository. Use the existing external SSH identity referenced by the deployment settings.
 - Do not deploy unrelated uncommitted work from another session. The deploy script publishes committed website files only and rejects uncommitted changes in those paths.

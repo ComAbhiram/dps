@@ -36,8 +36,8 @@ with sync_playwright() as p:
     pg.goto(BASE); pg.wait_for_timeout(2600)
     check("preloader skipped on repeat visit in same session", pg.evaluate("sessionStorage.getItem('dpsm-preloader')") == "1")
 
-    # --- Hero: transparent masthead over the photo, slideshow dots, pause and question sets ---
-    check("masthead transparent over the hero", pg.evaluate("getComputedStyle(document.querySelector('.masthead')).backgroundColor") in ("rgba(0, 0, 0, 0)", "transparent"))
+    # --- Reference masthead, slideshow dots, pause and question sets ---
+    check("reference masthead is solid white", pg.evaluate("getComputedStyle(document.querySelector('.masthead')).backgroundColor") == "rgb(255, 255, 255)")
     pg.locator(".hero__dots button").nth(2).click(); pg.wait_for_timeout(1200)
     check("hero dot shows its slide and its questions", pg.evaluate("[document.querySelector('[data-hero-slider]').swiper.realIndex, document.querySelectorAll('.hero__questions.is-active').length, document.querySelector('[data-hero-notes=\"2\"]').classList.contains('is-active')]") == [2, 1, True])
     check("hero pause button hidden until keyboard focus", pg.locator("[data-hero-pause]").bounding_box()["width"] <= 12)
@@ -63,8 +63,8 @@ with sync_playwright() as p:
     check("stage expander closes panel", not pg.locator("#stage-middle-more").is_visible())
 
     # --- Experience chapter environment ---
-    pg.evaluate("document.getElementById('chapter-move').scrollIntoView({block:'center'})"); pg.wait_for_timeout(1200)
-    check("chapter environment follows scroll", pg.evaluate("document.querySelector('.experience').dataset.chapter") == "move")
+    pg.locator('[data-chapter-link="move"]').click(); pg.wait_for_timeout(1200)
+    check("chapter selection follows the selected anchor", pg.evaluate("document.querySelector('.experience').dataset.chapter") == "move")
     check("chapter index marks current step", pg.locator('[data-chapter-link="move"]').get_attribute("aria-current") == "step")
     pg.screenshot(path=str(OUT / "experience-move.png"))
 
@@ -78,7 +78,7 @@ with sync_playwright() as p:
     form = pg.locator("[data-enquiry-form]")
     form.locator('button[type="submit"]').click()
     check("empty submit shows errors", pg.locator("#f-name-error").is_visible() and pg.locator("#f-email-error").is_visible())
-    check("focus moves to first invalid field", pg.evaluate("document.activeElement.id") == "f-name")
+    check("focus moves to first invalid field", pg.evaluate("document.activeElement.id") == "f-name", pg.evaluate("document.activeElement.id"))
     check("aria-invalid set", pg.locator("#f-email").get_attribute("aria-invalid") == "true")
     pg.locator(".enquiry").screenshot(path=str(OUT / "form-errors.png"))
     pg.fill("#f-name", "Aisha Rahman"); pg.fill("#f-email", "aisha@example.com"); pg.fill("#f-phone", "5512 3456")

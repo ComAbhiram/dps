@@ -32,6 +32,8 @@ No password or private-key contents are stored here. Authentication uses the ext
 
 ## Repeatable deployment
 
+The owner's shorthand **"deploy"** means: review the intended changes, commit the approved snapshot, push to `origin/main`, run the command below, and verify the live page and beta restrictions. No need to ask the owner to type the command. A redesign request by itself does not publish it; wait for the deployment instruction.
+
 ```powershell
 powershell -NoProfile -File scripts/deploy.ps1 -CheckOnly
 powershell -NoProfile -File scripts/deploy.ps1
