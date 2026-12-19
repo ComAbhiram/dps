@@ -9,5 +9,5 @@
   "backupPath": "/home/franciscaninter/wp.intersmarthosting.in/sites/.deploy-backups",
   "controlPanelUrl": "https://173.249.159.38:2083/",
   "siteUrl": "https://wp.intersmarthosting.in/sites/dps/",
-  "publishPaths": ["index.html", "coming-soon.html", "css", "js", "assets"]
+  "publishPaths": ["index.html", "coming-soon.html", "robots.txt", ".htaccess", "css", "js", "assets"]
 }

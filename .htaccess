@@ -1,0 +1,4 @@
+# Keep beta resources out of search results, including non-HTML files.
+<IfModule mod_headers.c>
+    Header always set X-Robots-Tag "noindex, nofollow, noarchive"
+</IfModule>

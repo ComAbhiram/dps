@@ -1,0 +1,4 @@
+# DPS beta only. Other sites on this host are outside this project's scope.
+User-agent: *
+Disallow: /sites/dps$
+Disallow: /sites/dps/

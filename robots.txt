@@ -1,0 +1,3 @@
+# Beta site: do not crawl. Remove only with explicit launch approval.
+User-agent: *
+Disallow: /

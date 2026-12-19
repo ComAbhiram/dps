@@ -37,7 +37,15 @@ powershell -NoProfile -File scripts/deploy.ps1 -CheckOnly
 powershell -NoProfile -File scripts/deploy.ps1
 ```
 
-Settings are in `deploy.settings.json`. The script checks the exact resolved target and rejects uncommitted changes in website paths. It exports the committed HEAD using `git archive`, uploads via SCP, backs up the existing destination, then extracts only `index.html`, `coming-soon.html`, `css/`, `js/` and `assets/`. It does not deploy Git metadata, node_modules, source SCSS, collaboration records, design references, PDFs, deployment settings or credentials.
+Settings are in `deploy.settings.json`. The script checks the exact resolved target and rejects uncommitted changes in website paths. It exports the committed HEAD using `git archive`, uploads via SCP, backs up the existing destination, then extracts only `index.html`, `coming-soon.html`, `robots.txt`, `.htaccess`, `css/`, `js/` and `assets/`. It does not deploy Git metadata, node_modules, source SCSS, collaboration records, design references, PDFs, deployment settings or credentials.
+
+## Beta crawl restrictions
+
+Keep both HTML pages' existing `noindex, nofollow, noarchive` meta directives. The project `.htaccess` applies the same X-Robots-Tag header to resources. The project `robots.txt` disallows all crawling when served at a domain root.
+
+On the current shared host, `/sites/dps/robots.txt` is not authoritative. The script also creates `/home/franciscaninter/wp.intersmarthosting.in/robots.txt` from `deploy/host-robots.txt` only if absent, with wildcard rules blocking `/sites/dps/` and the exact `/sites/dps` URL. It never overwrites an existing shared robots policy; missing expected rules cause a failure requiring inspection. Other sites remain outside the DPS rule scope. Verify the live root robots file after deployment, especially if another project manages it.
+
+Do not remove beta restrictions without explicit launch approval. Robots directives are voluntary, not authentication. Blocking crawl can prevent search engines from seeing noindex, and externally linked URLs can still appear without crawled content. Password protection is needed if the beta must be private. Reference: https://developers.google.com/search/docs/crawling-indexing/block-indexing
 
 Backups are stored outside the DPS document folder in `/home/franciscaninter/wp.intersmarthosting.in/sites/.deploy-backups`, with directory mode 700. Each run prints the exact backup filename. Extraction updates matching files and retains unrelated destination files; it is not an atomic release switch and does not remove obsolete files. Do not delete or restore files without checking the exact target and obtaining authorization where required.
 
