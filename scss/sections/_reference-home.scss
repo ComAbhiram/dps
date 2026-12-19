@@ -185,6 +185,11 @@
 
   .admissions { padding-block: 3rem; }
   .admissions__grid { grid-template-columns: 1.4fr 1fr; gap: 2.5rem; }
+  // Parent essentials sit under the story, beside the taller form, so the left column has no empty
+  // block; the FAQ runs full width below both.
+  @media (min-width: 1024px) {
+    .admissions__grid { grid-template-areas: "story form" "essentials form" "faq faq"; grid-template-rows: auto 1fr auto; }
+  }
   .admissions__story { display: grid; grid-template-columns: .85fr 1fr; align-content: start; gap: 1rem 1.5rem; }
   .admissions__story > .note, .admissions__story > .section-title, .admissions__story > .rich-text { grid-column: 2; }
   .admissions__story > .note { margin: 0; }
