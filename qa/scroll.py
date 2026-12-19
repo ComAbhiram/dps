@@ -87,8 +87,9 @@ with sync_playwright() as p:
     check("scrubbed journey path draws on scroll down and undraws on scroll up", down < before and up > down, f"{before:.3f} > {down:.3f} < {up:.3f}")
     vis = pg.evaluate("[...document.querySelectorAll('.pillar, .stage')].every(e => getComputedStyle(e).opacity === '1')")
     check("reveal animations completed after scrolling past", vis)
-    settle(pg, pg.evaluate("document.getElementById('chapter-move').getBoundingClientRect().top + scrollY - innerHeight * 0.3"))
-    check("sticky chapter index follows the scroll", pg.evaluate("document.querySelector('.experience').dataset.chapter") == "move")
+    # reference layout: all four chapters share one row, so the index follows the chosen chapter link
+    pg.locator('[data-chapter-link="move"]').click(); pg.wait_for_timeout(1500)
+    check("chapter index follows the chosen chapter", pg.evaluate("document.querySelector('.experience').dataset.chapter") == "move")
 
     # ---------- 3. Anchors, keyboard, header ----------
     settle(pg, 0)

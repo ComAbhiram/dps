@@ -88,6 +88,24 @@ export function initMotion(introDelayPromise) {
         scrollTrigger: { trigger: group, start: 'top 90%', once: true },
       });
     });
+    // Signature moments kept from the design review: the hero swirl is drawn like a pen
+    // stroke, and the learning-journey path draws (and undraws) with the scroll.
+    const swirl = q('.hero__swirl');
+    if (swirl) {
+      gsap.set(swirl, { strokeDasharray: 1, strokeDashoffset: 1 });
+      Promise.resolve(introDelayPromise).then(() => {
+        gsap.timeline({ delay: 0.6, repeat: -1, repeatDelay: 3.5, yoyo: true })
+          .to(swirl, { strokeDashoffset: 0, duration: 2.4, ease: 'power1.inOut' });
+      });
+    }
+    const line = q('[data-journey] .journey__line');
+    if (desktop && line) {
+      gsap.fromTo(line, { strokeDasharray: 1, strokeDashoffset: 1 }, {
+        strokeDashoffset: 0,
+        ease: 'none',
+        scrollTrigger: { trigger: '[data-journey]', start: 'top 75%', end: 'bottom 70%', scrub: 0.6 },
+      });
+    }
     let refreshTimer;
     new ResizeObserver(() => {
       clearTimeout(refreshTimer);

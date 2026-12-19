@@ -1,17 +1,17 @@
 PASS SmoothScroll 2.0.0 active (Lenis 1.3.27, lerp 0.2)
 PASS smoothscroll loaded exactly once  [1]
-     1 notch                  DPS final    100 t50 99 t90 233 t99 399   |  DSU final 100 t50 79 t90 212 t99 379
-     3 fast notches           DPS final    300 t50 229 t90 379 t99 562   |  DSU final 300 t50 188 t90 322 t99 505
-     5 slow notches           DPS final    500 t50 422 t90 756 t99 939   |  DSU final 500 t50 397 t90 697 t99 880
-     trackpad-like 20 x 8px   DPS final    159 t50 787 t90 1337 t99 1504   |  DSU final 160 t50 593 t90 1144 t99 1360
+     1 notch                  DPS final    100 t50 90 t90 223 t99 373   |  DSU final 100 t50 79 t90 212 t99 379
+     3 fast notches           DPS final    300 t50 196 t90 346 t99 529   |  DSU final 300 t50 188 t90 322 t99 505
+     5 slow notches           DPS final    500 t50 408 t90 725 t99 908   |  DSU final 500 t50 397 t90 697 t99 880
+     trackpad-like 20 x 8px   DPS final    158 t50 776 t90 1409 t99 1576   |  DSU final 160 t50 593 t90 1144 t99 1360
 PASS 1-notch distance matches DSU (100px)  [100]
-PASS 1-notch glide within 50 ms of DSU at t90  [233 vs 212]
-PASS direction reversal matches DSU (peak within 40px, returns to start)  [peak +240 vs DSU +226, end 0]
+PASS 1-notch glide within 50 ms of DSU at t90  [223 vs 212]
+PASS direction reversal matches DSU (peak within 40px, returns to start)  [peak +241 vs DSU +226, end 0]
 PASS Ctrl + wheel left to the browser (zoom works)
-PASS ScrollTrigger reads the same scroll position  [{'y': 3600, 'st': 3600, 'n': 25}]
+PASS ScrollTrigger reads the same scroll position  [{'y': 3600, 'st': 3600, 'n': 2}]
 PASS scrubbed journey path draws on scroll down and undraws on scroll up  [1.000 > 0.000 < 1.000]
 PASS reveal animations completed after scrolling past
-PASS sticky chapter index follows the scroll
+PASS chapter index follows the chosen chapter
 PASS anchor link glides to its target  [100]
 PASS anchor target receives focus
 PASS keyboard PageDown scrolls natively
@@ -22,7 +22,7 @@ PASS no console errors on desktop run  [[]]
 PASS no scrolling behind the preloader
 PASS scrolling works after the preloader
 PASS page does not scroll behind the open menu (1024px)
-PASS page scrolls after the menu closes  [y 500 js lenis ]
+PASS page scrolls after the menu closes  [y 500 js lenis our-school__copy]
 PASS reduced motion: smoothing off, native scrolling
 PASS touch phone: native scrolling kept
 PASS JavaScript off: page scrolls natively

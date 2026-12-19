@@ -28,6 +28,9 @@
   --fs-body: clamp(1rem, .95rem + .15vw, 1.1rem);
 
   .section-title { line-height: 1.03; letter-spacing: -.035em; font-weight: 850; }
+  // design review: sparks are kept for the hero and the learning journey only
+  .section-title .doodle--sparks, .our-school__sparks { display: none; }
+  #learning-title .doodle--sparks { display: inline-block; }
   .note { margin-bottom: .7rem; font-size: 1.45rem; }
   .btn { border-radius: 5px; }
   .btn--primary { --btn-bg: var(--c-indigo-700); --btn-bg-hover: var(--c-indigo-950); }
@@ -48,8 +51,9 @@
   .hero__copy::before { background: var(--c-indigo-700); }
   .hero__edge { width: 5.5rem; }
   .hero__place { margin-bottom: 1rem; font-size: .85rem; }
-  .hero__title { margin-bottom: 1.7rem; line-height: .94; max-width: 8ch; }
-  .hero__little, .hero__big { font-size: clamp(3.15rem, 4.65vw, 4.7rem); }
+  .hero__title { margin-bottom: 1.7rem; line-height: .98; max-width: none; }
+  // design review: intentional breaks, "Little questions." and "Big tomorrows." each hold one line
+  .hero__little, .hero__big { display: block; white-space: nowrap; font-size: clamp(2.6rem, 3.85vw, 4.1rem); }
   .hero__text { font-size: 1.05rem; max-width: 40ch; line-height: 1.5; }
   .hero__actions { margin-top: 1.5rem; gap: .85rem 1.3rem; }
   .hero__swirl { width: 15rem; left: 1rem; bottom: -.5rem; }
@@ -86,9 +90,16 @@
   .learning__intro { display: flex; gap: 2rem; align-items: center; justify-content: space-between; margin-top: 1rem; }
   .learning__intro .rich-text { max-width: 68ch; margin: 0; }
   .learning__intro .btn { flex: none; }
-  .journey__path { display: none; }
   .journey__stages { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; padding: 0; }
   .journey .stage:nth-child(n) { margin: 0; display: block; }
+  // design review: keep the rising learning journey; each stage sits a step higher, the path threads them
+  @media (min-width: 1024px) {
+    .journey .stage:nth-child(1) { margin-top: 4.5rem; }
+    .journey .stage:nth-child(2) { margin-top: 3rem; }
+    .journey .stage:nth-child(3) { margin-top: 1.5rem; }
+    .journey .stage { position: relative; z-index: 1; }
+  }
+  @media (max-width: 1023px) { .journey__path { display: none; } }
   .journey__stages::before, .stage::before, .stage__photo::before { display: none; }
   .stage__photo img { border-radius: 3px 3px 0 0; aspect-ratio: 1.12; }
   .stage__body { display: flex; flex-direction: column; margin: 0; padding: 0 1.1rem 1.1rem; border-radius: 0 0 4px 4px; box-shadow: none; }
@@ -193,7 +204,8 @@
 
   @media (hover: hover) {
     .pillar:hover, .stage:hover .stage__body, .news-card:hover, .event-card:hover, .space:hover figure, .gallery__item:hover { transform: translateY(-2px); box-shadow: none; }
-    .pillar:hover .pillar__motif, .stage:hover .stage__photo { animation: none; }
+    .stage:hover .stage__photo, .steps__list li:hover .steps__num, .section-title:hover .doodle--sparks { animation: none; }
+    .pillar:hover { transform: none; }
   }
 
   @media (min-width: 1180px) and (max-width: 1439px) {
@@ -253,13 +265,15 @@
     .brand__logo { width: 3rem; height: 3rem; }
     .brand__name span { font-size: .95rem; }
     .primary-nav__link, .primary-nav__toggle { font-size: 1.3rem; padding-block: 1rem; }
-    .hero__media, .hero__media.swiper, .hero__notes { aspect-ratio: 1.4; }
+    .hero__media, .hero__media.swiper, .hero__notes { aspect-ratio: 1.75; } // shorter photo so the enquiry button shows in the first screen
     .hero__plane { width: 3rem; top: 1rem; }
     .hero__questions li { font-size: 1.05rem; padding: .3rem .5rem; }
-    .hero__copy { padding-block: 1.5rem 2.5rem; }
-    .hero__place { margin-bottom: .75rem; }
-    .hero__title { margin-bottom: 1.4rem; }
-    .hero__little, .hero__big { font-size: clamp(2.4rem, 9.5vw, 3.4rem); }
+    .hero__copy { padding-block: 1.25rem 2.5rem; }
+    .hero__place { margin-bottom: .5rem; }
+    .hero__title { margin-bottom: 1rem; }
+    .hero__little, .hero__big { font-size: clamp(2.1rem, 10.4vw, 3.2rem); }
+    .hero__text { line-height: 1.45; }
+    .hero__actions { margin-top: 1rem; }
     .hero__sparks { width: 2rem; right: 0; top: 1.5rem; }
     .hero__text { font-size: 1rem; }
     .hero__actions { align-items: flex-start; flex-direction: column; }

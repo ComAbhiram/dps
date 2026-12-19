@@ -6,6 +6,12 @@ Status as of 2026-12-19. Static HTML/CSS/JS homepage, ready for review and later
 
 The owner's supplied full-page reference now guides the homepage presentation: white masthead, deep-purple hero, school image on the left with outlined value icons on the right, compact four-column learning cards, four school-life photo collages, green campus band, community gallery beside news, and yellow admissions with purple controls. All existing copy, sections, images, links, form fields and disclosure content are preserved. The only HTML changes are the `home-reference` body class and removal of the transparent-header modifier. Styling is in `scss/sections/_reference-home.scss`, imported last; it deliberately supersedes the earlier visual notes below. Motion uses a gentler reveal branch for this compact layout. Existing typography, logo, beta restrictions and form behavior remain.
 
+Design-review pass (from `output/pdf/DPS-Homepage-Design-Suggestions.pdf`), applied on top of the reference layout without changing any copy or section: hero lines break deliberately ("Little questions." / "Big tomorrows.", one line each); on phones the hero photograph is shorter so the enquiry button sits in the first screen; heading sparks remain only in the hero and the learning-journey heading; the learning journey rises again (each stage a step higher on desktop) with its scroll-drawn path restored; hover feedback is a small lift, except the value icons, which keep the requested flicker-and-spin; the hero swirl redraws like a pen stroke. The PDF's optional hero copy and its advice to keep illustrative-photo disclosures were not applied: the owner asked for no content changes and for the disclosure lines to be removed.
+
+## Knowledge graph
+
+Graphify graph in `graphify-out/` (initialised 2026-12-19; scope in `.graphifyignore`). Query it before broad exploration (`graphify query`, `graphify path`, `graphify explain`); `graphify update .` after code changes, `/graphify . --update` after doc or SCSS changes. Git post-commit and post-checkout hooks rebuild code nodes; `CLAUDE.md` and `.claude/settings.json` make Claude Code consult it automatically.
+
 This visual revision is local for owner review; it is not automatically deployed. The owner can simply say **deploy** to invoke the saved workflow in `docs/DEPLOYMENT.md`.
 
 ## Run it
@@ -28,6 +34,7 @@ npm run build:css                                 # after any SCSS change (sass,
   - Loaded once, `defer`, after GSAP and ScrollTrigger (so it drives `gsap.ticker` and updates ScrollTrigger) and before `js/main.js`; also on `coming-soon.html`. Configuration: `window.SmoothScrollOptions = { respectReducedMotion: true }` (all other values are the master defaults).
   - Native scrolling stays on touch devices, with reduced motion, for keyboard, Ctrl + wheel zoom, scrollbar drag, nested scroll areas, the open lightbox and menu (page locked), and without JavaScript.
   - Compatibility changes: the page is locked (`overflow: hidden`) while the preloader shows, with an 8 s inline failsafe that unlocks it even if `main.js` never loads; `scrollbar-gutter: stable` so locking never shifts the layout; doodles have `pointer-events: none` (the hero swirl was blocking the Enquire button at 1366 x 768).
+  - Known library bug, worked around in `js/main.js` (library file untouched): Lenis 1.3.27 never completes a glide to a target ending in exactly .5px, so anchor links never moved focus; the site rounds Lenis scroll targets. Report to the standards owner and remove the workaround once the master is fixed.
   - Verification: `python qa/scroll.py` (45 checks, results in `qa/scroll-results.txt`).
   - Open item for the owner: Document 17, Section 8 still describes SmoothScroll 1.0.0 and prohibits Lenis, while the library master is 2.0.0 built on Lenis. The standard text needs updating by the owner; it was not edited here.
 - Vendor: GSAP 3.15.1, ScrollTrigger, Swiper 14.5.0 in `assets/js/vendor/`.

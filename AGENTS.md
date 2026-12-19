@@ -9,6 +9,12 @@ Instructions for any coding agent working in this repository (Codex / Astra, Cla
 ## Engineering standards (authoritative, read-only)
 Library: `D:\Claude-Engineering\Website-Engineering-System\` (index: `README.md`). Never edit it. Read only the files and sections your work package lists; the task prompt already summarises the rules that apply.
 
+## Knowledge graph (Graphify)
+- The project graph lives in `graphify-out/` (`graph.json`, `GRAPH_REPORT.md`, `graph.html`). Scope is set by `.graphifyignore` (source, docs, SCSS and QA only; no images, vendor files, compiled CSS, node_modules or deployment settings).
+- Before broad exploration, query it: `graphify query "<question>"`, `graphify path "<A>" "<B>"`, `graphify explain "<concept>"`.
+- After changing code, run `graphify update .` (AST only, no API cost). After changing docs or SCSS, run `/graphify . --update` in Claude Code so their semantic extraction is refreshed. Git hooks already rebuild code nodes after each commit and checkout.
+- Never put secrets, hostnames, SSH details or credentials into the graph.
+
 ## GitHub and deployment handoff
 - Read `docs/DEPLOYMENT.md` for the repository remote, SSH connection, exact deployment path and reusable command.
 - When the owner says "deploy", run the saved deployment workflow; they do not need to type the PowerShell command. Verify the intended changes, commit that snapshot, push it, run `powershell -NoProfile -File scripts/deploy.ps1`, and verify the live beta headers and page. Never include unrelated work from another session.
