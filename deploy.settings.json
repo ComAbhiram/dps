@@ -1,0 +1,13 @@
+{
+  "repository": "https://github.com/ComAbhiram/dps.git",
+  "branch": "main",
+  "sshHost": "wp.intersmarthosting.in",
+  "sshPort": 7936,
+  "sshUser": "franciscaninter",
+  "identityRelativeToUserProfile": ".ssh/kbhub_deploy",
+  "remotePath": "/home/franciscaninter/wp.intersmarthosting.in/sites/dps",
+  "backupPath": "/home/franciscaninter/wp.intersmarthosting.in/sites/.deploy-backups",
+  "controlPanelUrl": "https://173.249.159.38:2083/",
+  "siteUrl": "https://wp.intersmarthosting.in/sites/dps/",
+  "publishPaths": ["index.html", "coming-soon.html", "css", "js", "assets"]
+}

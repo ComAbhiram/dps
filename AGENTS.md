@@ -9,6 +9,12 @@ Instructions for any coding agent working in this repository (Codex / Astra, Cla
 ## Engineering standards (authoritative, read-only)
 Library: `D:\Claude-Engineering\Website-Engineering-System\` (index: `README.md`). Never edit it. Read only the files and sections your work package lists; the task prompt already summarises the rules that apply.
 
+## GitHub and deployment handoff
+- Read `docs/DEPLOYMENT.md` for the repository remote, SSH connection, exact deployment path and reusable command.
+- These settings apply to Claude, Codex and other AI sessions working in this folder. A user request to push or deploy explicitly authorizes that operation despite the default delegated-task restrictions below.
+- Never copy private keys, passwords or credential contents into this repository. Use the existing external SSH identity referenced by the deployment settings.
+- Do not deploy unrelated uncommitted work from another session. The deploy script publishes committed website files only and rejects uncommitted changes in those paths.
+
 ## Working rules for delegated tasks
 - Work only on the files listed in the task's `Allowed paths` / `Files:`. If another file must change, stop and say so in your result.
 - You work in a Git worktree on your own branch. Do not merge, rebase, push, deploy or touch other branches.
