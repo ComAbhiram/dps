@@ -1099,12 +1099,11 @@ ul.t2-values {
   .t2-puff {
     position: absolute;
     left: 100%;
-    width: 13rem;
-    height: 4.2rem;
-    border-radius: 99rem;
-    background: rgb(255 255 255 / 0.75);
+    width: 12rem;
+    height: 7.5rem;
+    fill: #fff;
+    opacity: 0.85;
     animation: t2-drift 70s linear infinite;
-    &::before { content: ""; position: absolute; left: 20%; bottom: 25%; width: 42%; aspect-ratio: 1; border-radius: 50%; background: linear-gradient(#fff, transparent 90%); }
     &:nth-child(1) { top: 7%; animation-delay: -18s; }
     &:nth-child(2) { top: 24%; scale: 0.6; animation-duration: 95s; animation-delay: -62s; }
     &:nth-child(3) { top: 15%; scale: 0.8; animation-duration: 82s; animation-delay: -45s; }
