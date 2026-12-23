@@ -95,9 +95,11 @@ export function initEnquiryForm(form) {
   form.addEventListener('input', revalidate);
   form.addEventListener('change', revalidate);
   doc.addEventListener('click', (event) => {
-    if (!event.target.closest?.('[data-contact-pref="visit"]')) return;
-    const visit = form.querySelector('input[name="contact_pref"][value="visit"]');
-    if (visit) visit.checked = true;
+    const wanted = event.target.closest?.('[data-contact-pref]')?.dataset.contactPref;
+    if (!wanted) return;
+    form.querySelectorAll('input[name="contact_pref"]').forEach((input) => {
+      if (input.value === wanted) input.checked = true;
+    });
   });
   form.noValidate = true;
   initializedForms.add(form);

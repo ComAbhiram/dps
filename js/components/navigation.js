@@ -107,7 +107,7 @@ export function initNavigation() {
 
 export function initMobileCta() {
   const bar = document.querySelector('[data-mobile-cta]');
-  const hero = document.querySelector('.hero');
+  const hero = document.getElementById('top');
   const admissions = document.getElementById('admissions');
   if (!bar || !hero || !('IntersectionObserver' in window)) return;
 

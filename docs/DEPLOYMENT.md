@@ -39,7 +39,7 @@ powershell -NoProfile -File scripts/deploy.ps1 -CheckOnly
 powershell -NoProfile -File scripts/deploy.ps1
 ```
 
-Settings are in `deploy.settings.json`. The script checks the exact resolved target and rejects uncommitted changes in website paths. It exports the committed HEAD using `git archive`, uploads via SCP, backs up the existing destination, then extracts only `index.html`, `coming-soon.html`, `robots.txt`, `.htaccess`, `css/`, `js/` and `assets/`. It does not deploy Git metadata, node_modules, source SCSS, collaboration records, design references, PDFs, deployment settings or credentials.
+Settings are in `deploy.settings.json`. The script checks the exact resolved target and rejects uncommitted changes in website paths. It exports the committed HEAD using `git archive`, uploads via SCP, backs up the existing destination, then extracts only `index.html`, `home-2.html`, `coming-soon.html`, `robots.txt`, `.htaccess`, `css/`, `js/` and `assets/`. It does not deploy Git metadata, node_modules, source SCSS, collaboration records, design references, PDFs, deployment settings or credentials.
 
 ## Beta crawl restrictions
 

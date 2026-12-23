@@ -38,6 +38,9 @@ safely('journey', initJourneyPath);
 safely('enquiry-form', () => initEnquiryForm(document.querySelector('[data-enquiry-form]')));
 safely('lightbox', () => initLightbox(document.querySelector('[data-gallery]'), document.querySelector('[data-lightbox]')));
 safely('motion', () => initMotion(preloaderDone));
+if (document.body.classList.contains('theme-2')) {
+  import('./components/theme-2.js').then((theme) => theme.initTheme2()).catch((error) => console.error('[theme-2]', error));
+}
 initHeroSlider(preloaderDone).catch((error) => console.error('[hero-slider]', error));
 
 document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = String(new Date().getFullYear()); });

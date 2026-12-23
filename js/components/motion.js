@@ -72,6 +72,9 @@ export function initMotion(introDelayPromise) {
   const qa = (s, r = document) => [...r.querySelectorAll(s)];
   const desktop = window.matchMedia('(min-width: 1024px)').matches;
 
+  // Theme 2 (home-2.html) has its own choreography in theme-2.js.
+  if (document.body.classList.contains('theme-2')) return;
+
   // The reference layout is a compact prospectus: reveal each group gently without
   // shifting its photo frames or keeping the reader inside a long scroll sequence.
   if (document.body.classList.contains('home-reference')) {

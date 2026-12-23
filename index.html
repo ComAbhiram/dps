@@ -87,6 +87,7 @@
     <symbol id="m-orbit" viewBox="0 0 48 48"><circle cx="24" cy="24" r="9"/><ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(-24 24 24)"/><circle cx="41" cy="16" r="2.6" class="m-fill"/></symbol>
     <symbol id="m-waves" viewBox="0 0 48 48"><path d="M4 16c5-5 10-5 15 0s10 5 15 0 10-5 10-5M4 26c5-5 10-5 15 0s10 5 15 0 10-5 10-5M4 36c5-5 10-5 15 0s10 5 15 0 10-5 10-5"/></symbol>
     <symbol id="m-star" viewBox="0 0 48 48"><path d="m24 5 5.6 12.4 13.4 1.5-10 9.1 2.8 13.3L24 34.5l-11.8 6.8L15 28l-10-9.1 13.4-1.5Z"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7Z"/></symbol>
     <symbol id="d-sparks" viewBox="0 0 40 40"><path pathLength="1" d="M5 24l9 5M12 7l5 12M30 4l-6 14"/></symbol>
@@ -147,6 +148,7 @@
             </li>
             <li><a class="primary-nav__link" href="#parent-essentials">Parent Resources</a></li>
             <li><a class="primary-nav__link" href="#contact">Contact</a></li>
+            <li><a class="primary-nav__link primary-nav__theme" href="home-2.html" data-theme-switch><svg class="icon" aria-hidden="true"><use href="#i-swap"/></svg>Theme Switch</a></li>
           </ul>
           <a class="btn btn--ghost primary-nav__visit" href="#campus-visit">Visit Us</a>
         </nav>
@@ -181,7 +183,7 @@
           <div class="swiper-slide hero__slide" role="group" aria-roledescription="slide" aria-label="2 of 4">
             <picture>
               <source media="(max-width: 1023.98px)" srcset="assets/images/photos/hero-science-mobile.webp" width="820" height="980">
-              <img src="assets/images/photos/hero-science-desktop.webp" width="1500" height="1100" alt="A young girl in a lab coat and safety goggles watches a science experiment bubble." loading="lazy" decoding="async">
+              <img src="assets/images/photos/hero-science-desktop.webp" width="1500" height="1100" alt="A girl in a lab coat and safety goggles watches vapour rise from a beaker." loading="lazy" decoding="async">
             </picture>
           </div>
           <div class="swiper-slide hero__slide" role="group" aria-roledescription="slide" aria-label="3 of 4">
@@ -193,7 +195,7 @@
           <div class="swiper-slide hero__slide" role="group" aria-roledescription="slide" aria-label="4 of 4">
             <picture>
               <source media="(max-width: 1023.98px)" srcset="assets/images/photos/hero-imagine-mobile.webp" width="820" height="980">
-              <img src="assets/images/photos/hero-imagine-desktop.webp" width="1500" height="1100" alt="A child paints with watercolours beside an open sketchbook." loading="lazy" decoding="async">
+              <img src="assets/images/photos/hero-imagine-desktop.webp" width="1500" height="1100" alt="A girl paints with watercolours beside an open sketchbook." loading="lazy" decoding="async">
             </picture>
           </div>
         </div>
@@ -318,7 +320,7 @@
 
           <ol class="journey__stages" role="list">
             <li class="stage stage--early" id="stage-early">
-              <figure class="stage__photo"><img src="assets/images/photos/journey-early.webp" width="700" height="900" alt="A toddler stacks colourful building blocks at a classroom table." loading="lazy" decoding="async"></figure>
+              <figure class="stage__photo"><img src="assets/images/photos/journey-early.webp" width="700" height="900" alt="A young girl stacks bright building blocks at a nursery table." loading="lazy" decoding="async"></figure>
               <div class="stage__body">
                 <p class="stage__word">Wonder</p>
                 <h3 class="stage__name">Early Years</h3>
@@ -332,7 +334,7 @@
               </div>
             </li>
             <li class="stage stage--primary" id="stage-primary">
-              <figure class="stage__photo"><img src="assets/images/photos/journey-primary.webp" width="700" height="900" alt="A young boy reads a picture book in front of library shelves." loading="lazy" decoding="async"></figure>
+              <figure class="stage__photo"><img src="assets/images/photos/journey-primary.webp" width="700" height="900" alt="A boy in school uniform reads a picture book in front of library shelves." loading="lazy" decoding="async"></figure>
               <div class="stage__body">
                 <p class="stage__word">Discover</p>
                 <h3 class="stage__name">Primary Years</h3>
@@ -346,7 +348,7 @@
               </div>
             </li>
             <li class="stage stage--middle" id="stage-middle">
-              <figure class="stage__photo"><img src="assets/images/photos/journey-middle.webp" width="700" height="900" alt="A girl looks intently through a microscope." loading="lazy" decoding="async"></figure>
+              <figure class="stage__photo"><img src="assets/images/photos/journey-middle.webp" width="700" height="900" alt="A girl in school uniform looks through a microscope." loading="lazy" decoding="async"></figure>
               <div class="stage__body">
                 <p class="stage__word">Explore</p>
                 <h3 class="stage__name">Middle Years</h3>
@@ -406,16 +408,16 @@
                 <h3 class="chapter__word" id="ch-imagine">Imagine</h3>
                 <div class="rich-text"><p>Creative expression through art, music and performance. A blank page, a brush, a first song on a xylophone.</p></div>
               </div>
-              <figure class="chapter__photo chapter__photo--main"><img src="assets/images/photos/exp-imagine-a.webp" width="900" height="1100" alt="A child dips a paintbrush into a palette of watercolours." loading="lazy" decoding="async"></figure>
-              <figure class="chapter__photo chapter__photo--detail"><img src="assets/images/photos/exp-imagine-b.webp" width="900" height="650" alt="A young boy plays a xylophone outdoors." loading="lazy" decoding="async"></figure>
+              <figure class="chapter__photo chapter__photo--main"><img src="assets/images/photos/exp-imagine-a.webp" width="900" height="1100" alt="A girl paints with watercolours beside an open sketchbook." loading="lazy" decoding="async"></figure>
+              <figure class="chapter__photo chapter__photo--detail"><img src="assets/images/photos/exp-imagine-b.webp" width="900" height="650" alt="A boy plays a colourful xylophone." loading="lazy" decoding="async"></figure>
             </article>
             <article class="chapter" id="chapter-investigate" data-chapter="investigate" aria-labelledby="ch-investigate">
               <div class="chapter__text">
                 <h3 class="chapter__word" id="ch-investigate">Investigate</h3>
                 <div class="rich-text"><p>Experiments, technology and hands-on problem-solving. Every result, even the surprising ones, becomes the next question.</p></div>
               </div>
-              <figure class="chapter__photo chapter__photo--main"><img src="assets/images/photos/exp-investigate-a.webp" width="900" height="1100" alt="Children in lab coats carry out a science experiment together." loading="lazy" decoding="async"></figure>
-              <figure class="chapter__photo chapter__photo--detail"><img src="assets/images/photos/exp-investigate-b.webp" width="900" height="650" alt="A child touches a glowing plasma ball at a science exhibit." loading="lazy" decoding="async"></figure>
+              <figure class="chapter__photo chapter__photo--main"><img src="assets/images/photos/exp-investigate-a.webp" width="900" height="1100" alt="Three students in lab coats carry out an experiment together." loading="lazy" decoding="async"></figure>
+              <figure class="chapter__photo chapter__photo--detail"><img src="assets/images/photos/exp-investigate-b.webp" width="900" height="650" alt="Two students build a small wheeled robot." loading="lazy" decoding="async"></figure>
             </article>
             <article class="chapter" id="chapter-move" data-chapter="move" aria-labelledby="ch-move">
               <div class="chapter__text">
@@ -423,7 +425,7 @@
                 <div class="rich-text"><p>Sport, movement, teamwork and resilience. Learning to win well, lose well and try again.</p></div>
               </div>
               <figure class="chapter__photo chapter__photo--main"><img src="assets/images/photos/exp-move-a.webp" width="900" height="1100" alt="A young boy kicks a football across a grass pitch." loading="lazy" decoding="async"></figure>
-              <figure class="chapter__photo chapter__photo--detail"><img src="assets/images/photos/exp-move-b.webp" width="900" height="650" alt="Three children chase a football towards a goal." loading="lazy" decoding="async"></figure>
+              <figure class="chapter__photo chapter__photo--detail"><img src="assets/images/photos/exp-move-b.webp" width="900" height="650" alt="Three girls run and laugh across a school field." loading="lazy" decoding="async"></figure>
             </article>
             <article class="chapter" id="chapter-connect" data-chapter="connect" aria-labelledby="ch-connect">
               <div class="chapter__text">
@@ -431,7 +433,7 @@
                 <div class="rich-text"><p>Collaboration, community and cultural experiences. The friendships made here are part of the education too.</p></div>
               </div>
               <figure class="chapter__photo chapter__photo--main"><img src="assets/images/photos/exp-connect-a.webp" width="900" height="1100" alt="Two boys hug and laugh together." loading="lazy" decoding="async"></figure>
-              <figure class="chapter__photo chapter__photo--detail"><img src="assets/images/photos/exp-connect-b.webp" width="900" height="650" alt="A large group of children sit together on the ground at an outdoor gathering." loading="lazy" decoding="async"></figure>
+              <figure class="chapter__photo chapter__photo--detail"><img src="assets/images/photos/exp-connect-b.webp" width="900" height="650" alt="A large group of students sit together in the school hall." loading="lazy" decoding="async"></figure>
             </article>
           </div>
         </div>
@@ -451,9 +453,9 @@
 
         <ul class="spaces" role="list" aria-label="Learning spaces">
           <li class="space space--a"><figure><img src="assets/images/photos/campus-classroom.webp" width="1200" height="800" alt="Children sit at desks in a bright classroom." loading="lazy" decoding="async"><figcaption>Learning spaces</figcaption></figure></li>
-          <li class="space space--b"><figure><img src="assets/images/photos/campus-library.webp" width="900" height="1100" alt="A girl reads a comic book on library stairs." loading="lazy" decoding="async"><figcaption>Library</figcaption></figure></li>
-          <li class="space space--c"><figure><img src="assets/images/photos/campus-early.webp" width="800" height="800" alt="Young children sit at small chairs around a classroom table." loading="lazy" decoding="async"><figcaption>Early years rooms</figcaption></figure></li>
-          <li class="space space--d"><figure><img src="assets/images/photos/campus-books.webp" width="800" height="800" alt="Children browse a tall bookshelf together." loading="lazy" decoding="async"><figcaption>Reading corners</figcaption></figure></li>
+          <li class="space space--b"><figure><img src="assets/images/photos/campus-library.webp" width="900" height="1100" alt="A girl in school uniform reads on wide library steps." loading="lazy" decoding="async"><figcaption>Library</figcaption></figure></li>
+          <li class="space space--c"><figure><img src="assets/images/photos/campus-early.webp" width="800" height="800" alt="Young children sit around a low table with their teacher." loading="lazy" decoding="async"><figcaption>Early years rooms</figcaption></figure></li>
+          <li class="space space--d"><figure><img src="assets/images/photos/campus-books.webp" width="800" height="800" alt="Children choose books from a low bookshelf." loading="lazy" decoding="async"><figcaption>Reading corners</figcaption></figure></li>
         </ul>
 
         <div class="confidence">
@@ -491,9 +493,9 @@
             <li class="gallery__item"><button type="button" class="gallery__open" data-full="assets/images/photos/gallery-wonder.webp" data-caption="Looking up, already curious."><img src="assets/images/photos/gallery-wonder.webp" width="800" height="800" alt="A toddler in a blue shirt looks upwards." loading="lazy" decoding="async"><span class="visually-hidden">Open photo</span></button></li>
             <li class="gallery__item gallery__item--tall"><button type="button" class="gallery__open" data-full="assets/images/photos/gallery-smile-teen.webp" data-caption="Growing up confident."><img src="assets/images/photos/gallery-smile-teen.webp" width="800" height="1000" alt="A smiling teenage girl with a long braid." loading="lazy" decoding="async"><span class="visually-hidden">Open photo</span></button></li>
             <li class="gallery__item gallery__item--wide"><button type="button" class="gallery__open" data-full="assets/images/photos/gallery-play.webp" data-caption="Toy cars, big plans."><img src="assets/images/photos/gallery-play.webp" width="1200" height="800" alt="Young children play with toy cars on a play mat." loading="lazy" decoding="async"><span class="visually-hidden">Open photo</span></button></li>
-            <li class="gallery__item"><button type="button" class="gallery__open" data-full="assets/images/photos/gallery-lookup.webp" data-caption="What is up there?"><img src="assets/images/photos/gallery-lookup.webp" width="800" height="800" alt="A boy gazes upward with wide eyes." loading="lazy" decoding="async"><span class="visually-hidden">Open photo</span></button></li>
+            <li class="gallery__item"><button type="button" class="gallery__open" data-full="assets/images/photos/gallery-lookup.webp" data-caption="What is up there?"><img src="assets/images/photos/gallery-lookup.webp" width="800" height="800" alt="A young child in a striped shirt looks up with wonder." loading="lazy" decoding="async"><span class="visually-hidden">Open photo</span></button></li>
             <li class="gallery__item"><button type="button" class="gallery__open" data-full="assets/images/photos/gallery-joy.webp" data-caption="Joy, in black and white."><img src="assets/images/photos/gallery-joy.webp" width="800" height="1000" alt="A smiling girl in a black and white portrait." loading="lazy" decoding="async"><span class="visually-hidden">Open photo</span></button></li>
-            <li class="gallery__item"><button type="button" class="gallery__open" data-full="assets/images/photos/gallery-toddler.webp" data-caption="Every day starts with a look around."><img src="assets/images/photos/gallery-toddler.webp" width="800" height="800" alt="A toddler in a striped shirt looks up thoughtfully." loading="lazy" decoding="async"><span class="visually-hidden">Open photo</span></button></li>
+            <li class="gallery__item"><button type="button" class="gallery__open" data-full="assets/images/photos/gallery-toddler.webp" data-caption="Every day starts with a look around."><img src="assets/images/photos/gallery-toddler.webp" width="800" height="800" alt="A young girl at a nursery table with building blocks." loading="lazy" decoding="async"><span class="visually-hidden">Open photo</span></button></li>
           </ul>
         </div>
 
@@ -524,7 +526,7 @@
                     </div>
                   </article>
                   <article class="news-card swiper-slide">
-                    <figure class="news-card__media"><img src="assets/images/photos/exp-investigate-b.webp" width="900" height="650" alt="A child touches a glowing plasma ball." loading="lazy" decoding="async"></figure>
+                    <figure class="news-card__media"><img src="assets/images/photos/exp-investigate-b.webp" width="900" height="650" alt="Two students build a small wheeled robot." loading="lazy" decoding="async"></figure>
                     <div class="news-card__body">
                       <p class="news-card__meta"><span class="tag tag--demo">Demo</span><span>Learning</span><span>Date to be confirmed</span></p>
                       <h4 class="news-card__title"><a href="coming-soon.html?page=news">Preparing for our first academic year</a></h4>
