@@ -378,7 +378,7 @@ ul.t2-values {
   overflow: clip;
 
   .t2-lead { color: var(--navy); font-weight: 500; }
-  .t2-script { color: #0d479f; }
+  .t2-script { color: #b8141c; } // the red of the plane; blue sank into the sky
   &__intro { position: relative; margin-bottom: 0; padding-bottom: clamp(4rem, 9vw, 8rem); .t2-title { font-size: clamp(2.5rem, 1.3rem + 4.6vw, 5.4rem); } }
 
   &__clouds i {
